@@ -85,8 +85,10 @@ function about(encrypt, decrypt) {
     // Fixed for this app when it was generated — not questions for a person.
     REDIS_PREFIX: { kind: 'derived', from: [], derive: function() { return 'hirix:'; }, label: 'Redis key prefix',
       locked: 'Keeps this app\'s sign-in keys apart from other apps on the same Redis.' },
-    AUTH_TENANT_HEADER: { kind: 'derived', from: [], derive: function() { return 'none'; }, label: 'Company header for roles', locked: 'Part of how this app was generated.' },
-    AUTH_REGISTER_ROLES: { kind: 'derived', from: [], derive: function() { return 'Viewer'; }, label: 'Role of a new sign-up' },
+    AUTH_TENANT_HEADER: { kind: 'derived', from: [], derive: function() { return 'x-company-id'; }, label: 'Company header for roles',
+      locked: 'Data belongs to companies (mtId1 = x-company-id): a role made in a company is that company\'s, and a role held there (CompanyAdmin, Recruiter) counts there.' },
+    AUTH_REGISTER_ROLES: { kind: 'derived', from: [], derive: function() { return 'Candidate'; }, label: 'Role of a new sign-up',
+      help: 'Candidate: sees only the interviews they were invited to. Someone hiring creates a company and is its CompanyAdmin there; recruiters are given the Recruiter role in a company by its admin.' },
     XEPLR_AUTH_MIGRATIONS: { kind: 'derived', from: [],
       derive: function() { return './node_modules/@xeplr/factory/migrations-auth,./node_modules/@xeplr/workflow-api/migrations-auth,./node_modules/@xeplr/connections/migrations-auth,./migrations-auth'; },
       label: 'Sign-in permission files', locked: 'The permission files this app ships, in order.' },

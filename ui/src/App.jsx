@@ -9,6 +9,8 @@ import EditInterview from './pages/EditInterview.jsx'
 import Candidates from './pages/Candidates.jsx'
 import EditCandidate from './pages/EditCandidate.jsx'
 import InterviewSession from './pages/InterviewSession.jsx'
+import MyInterviews from './pages/MyInterviews.jsx'
+import Team from './pages/Team.jsx'
 import EditTask from './pages/EditTask.jsx'
 import FlowDesigner from './pages/FlowDesigner.jsx'
 import Journey from './pages/Journey.jsx'
@@ -18,6 +20,7 @@ import Connections from './pages/Connections.jsx'
 import { FORM_MENU_PREFIX } from './menu.js'
 import FormDesigner from './pages/FormDesigner.jsx'
 import FormRecords from './pages/FormRecords.jsx'
+import SelectScope, { ScopeGate } from './pages/SelectScope.jsx'
 
 // The rail is ICON-ONLY when collapsed, so a drawer item without one is
 // invisible until somebody widens the rail. Same 24x24 stroke language the
@@ -48,6 +51,16 @@ const CandidatesIcon = (
   </svg>
 )
 
+const TeamIcon = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M19 8v6" />
+    <path d="M22 11h-6" />
+  </svg>
+)
+
 const FlowsIcon = (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -62,6 +75,14 @@ const FormsIcon = (
        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <rect x="3" y="3" width="18" height="18" rx="2" />
     <path d="M3 9h18M9 21V9" />
+  </svg>
+)
+
+const SwitchIcon = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M17 1l4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" />
+    <path d="M7 23l-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" />
   </svg>
 )
 
@@ -113,10 +134,13 @@ function Shell() {
   const drawerItems = useMemo(() => [
     { key: 'Home', icon: HomeIcon, path: '/home', clickHandler: () => navigate('/home') },
     { key: 'Tasks', group: 'Records', icon: TasksIcon, path: '/tasks', clickHandler: () => navigate('/tasks') },
+    { key: 'My interviews', icon: InterviewsIcon, path: '/my-interviews', clickHandler: () => navigate('/my-interviews') },
     { key: 'Interviews', group: 'Hiring', icon: InterviewsIcon, path: '/interviews', clickHandler: () => navigate('/interviews') },
     { key: 'Candidates', group: 'Hiring', icon: CandidatesIcon, path: '/candidates', clickHandler: () => navigate('/candidates') },
+    { key: 'Team', group: 'Hiring', icon: TeamIcon, path: '/team', clickHandler: () => navigate('/team') },
     // Always in the rail — the page says when Xeplr Workflow is not connected.
     { key: 'Flows', group: 'Automation', icon: FlowsIcon, path: '/flows', clickHandler: () => navigate('/flows') },
+    { key: 'Switch company', icon: SwitchIcon, clickHandler: () => navigate('/select') },
     // Every form added to the menu, with no code: "form:crop" opens /forms/crop.
     ...menus.filter((key) => key.startsWith(FORM_MENU_PREFIX)).map((key) => ({
       key, group: 'Records', icon: FormsIcon,
@@ -152,7 +176,14 @@ export default function App() {
           our own chrome. */}
       {authRoutes({}, { layout: <Shell /> })}
 
+      {/* Picking the company — signed in, but outside the gate below. */}
       <Route element={<ProtectedRoute><Shell /></ProtectedRoute>}>
+        <Route path="/select" element={<SelectScope />} />
+        {/* A candidate's own invitations — they belong to no company, so no picker. */}
+        <Route path="/my-interviews" element={<MyInterviews />} />
+      </Route>
+
+      <Route element={<ProtectedRoute><ScopeGate><Shell /></ScopeGate></ProtectedRoute>}>
         <Route path="/" element={<Navigate to="/home" replace />} />
         <Route path="/home" element={<Home />} />
         <Route path="/tasks" element={<Tasks />} />
@@ -165,6 +196,7 @@ export default function App() {
         <Route path="/candidates" element={<Candidates />} />
         <Route path="/candidates/new" element={<EditCandidate />} />
         <Route path="/candidates/:id" element={<EditCandidate />} />
+        <Route path="/team" element={<Team />} />
         <Route path="/forms/:form" element={<FormRecords />} />
         <Route path="/configure" element={<ConfigureUI />} />
         <Route path="/settings/connections" element={<Connections />} />

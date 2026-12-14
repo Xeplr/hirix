@@ -91,6 +91,12 @@ only (`api/routes/access.js`).
 
 **App settings** (settings menu, Super Admin only): the install's own settings — database login, mail, folders, domain — changed in place; the app restarts into them (about 20 seconds). Secrets show only *set*; generated keys cannot be changed; the database login is tried before anything is saved; every change is recorded (who, when, which names). On a new server the API shows a **setup page** at `/setup` first (the code is in `api/SETUP_CODE` on the server).
 
+**Hiring roles** (`0009_hiring_roles.sql`, README "Video interviews"): a
+new form a recruiter should use needs its four `"<Op> factory record: <screen>"`
+rows mapped to **Recruiter** and **CompanyAdmin** in a new migration, and its
+menu row mapped to them (menuRolesMapping). Recruiters are added on **Team**,
+never by SQL; candidates by signing up (`AUTH_REGISTER_ROLES`).
+
 A button only some people may press — Reopen, for managers — checks the
 caller's roles inside its function (step 6, `system.access.roles`).
 

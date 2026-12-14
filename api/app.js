@@ -3,10 +3,12 @@ var factory = require('@xeplr/factory');
 var routes = require('./routes');
 var access = require('./routes/access');
 var appSettings = require('./routes/appSettings');
+var { mtMiddleware } = require('@xeplr/db');
+var tenants = require('./routes/tenants');
 
 // Every screen route first checks the caller may use the request's
-// data (no tenancy: nothing to check).
-var memberGate = access.anyone;
+// company.
+var memberGate = tenants.memberGate;
 
 // No `|| 19142` fallback — the port is required in env.required.js, so a
 // default could only ever fire in a process that skipped that check.
@@ -47,6 +49,11 @@ function buildApp(extraRoutes, opts) {
       publicPaths: ['/health', '/api/interview-session']
     },
     log: { logDir: process.env.LOG_DIR || './logs' },
+    // Puts the request's x-company-id on every query: rows are
+    // stamped with it on insert, and only its rows are read.
+    // candidateScope: My interviews, for a signed-in candidate who belongs to
+    // no company (routes/candidateScope.js) — after mtMiddleware, on purpose.
+    middleware: [mtMiddleware(), require('./routes/candidateScope')],
     routes: Object.assign({}, extraRoutes || {}, {
       '/': routes,
 
@@ -68,6 +75,8 @@ function buildApp(extraRoutes, opts) {
         router: [memberGate, require('@xeplr/connections').router({ requireApi: require('@xeplr/base-apis').requireApi })],
         catalog: require('@xeplr/connections').catalog
       },
+      // The companies the picker lists and adds to.
+      '/api/tenants': tenants.router,
 
       // THE SCREENS — every form, one set of routes:
       //   /api/factory/screens/...   designs: load, save draft, publish

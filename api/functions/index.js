@@ -48,6 +48,8 @@ var { register } = require('@xeplr/actions');
 // The video interviews' screens: interviews, candidates (their link, timeline, buttons).
 require('../screens/interview/interview.functions');
 require('../screens/candidate/candidate.functions');
+require('../screens/my_interview/my-interview.functions');
+require('../screens/team_member/team-member.functions');
 
 register({
   name: 'tidyTaskTitle',

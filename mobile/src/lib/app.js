@@ -38,3 +38,26 @@ export const PAGES = {
   Tasks: { form: 'task' }
 }
 
+
+/**
+ * Who the data belongs to — the same levels as the API and the website. The
+ * first page after signing in is choosing them (app/select.jsx), and every
+ * request carries the choice.
+ */
+export const TENANCY = {
+  "levels": [
+    {
+      "key": "l1",
+      "label": "Company",
+      "name": "companyId",
+      "header": "x-company-id",
+      "table": "companies"
+    }
+  ],
+  "slots": {
+    "l1": {
+      "name": "companyId",
+      "header": "x-company-id"
+    }
+  }
+}

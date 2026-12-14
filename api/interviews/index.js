@@ -20,7 +20,7 @@ var crypto = require('crypto');
 var fs = require('fs');
 var path = require('path');
 var { generateId } = require('@xeplr/utils');
-var dataDir = require('@xeplr/db').dataDir;
+var { dataDir, getMtContext, getMtConfig, runWithMt } = require('@xeplr/db');
 var actions = require('@xeplr/actions');
 
 var TOKEN_RE = /^[a-f0-9]{48}$/;
@@ -35,6 +35,53 @@ var _knex = null;
 async function knex() {
   if (!_knex) _knex = await require('../db/setup');
   return _knex;
+}
+
+// ── the company the work runs in ─────────────────────────────────────────
+//
+// Every table here has mtId1… (the company, x-company-id). A query goes
+// through scoped(), so it sees only the company the work runs in: the
+// request's header for a recruiter, the candidate's own company for the
+// candidate's link (the public routes run inside runIn(candidate)). The ONE
+// unscoped read is candidateByToken: the token is how the company is found.
+
+var MT = ['mtId1', 'mtId2', 'mtId3', 'mtId4'];
+
+/**
+ * A query narrowed to the company of the current work — @xeplr/factory's rule
+ * (lib/tenancy.js): a level the app has but the work does not name matches
+ * NOTHING, never everything. So a call with no company (a header left out, a
+ * signed-in candidate who belongs to none) reads no row.
+ */
+function scoped(q) {
+  var cfg = getMtConfig();
+  if (!cfg.enabled) return q;
+  var ctx = getMtContext();
+  for (var level = 1; level <= cfg.levels; level++) {
+    var m = 'mtId' + level;
+    if (!ctx[m]) return q.whereRaw('1 = 0');
+    q.where(m, ctx[m]);
+  }
+  return q;
+}
+
+/** The current work's company columns, for a row being inserted. */
+function stamp(row) {
+  var ctx = getMtContext();
+  MT.forEach(function(m) { if (ctx[m]) row[m] = ctx[m]; });
+  return row;
+}
+
+/** A candidate's company, as a tenant context. */
+function mtOf(candidate) {
+  var ctx = {};
+  MT.forEach(function(m) { if (candidate && candidate[m]) ctx[m] = candidate[m]; });
+  return ctx;
+}
+
+/** Run fn inside the candidate's company — files in its folder, queries on its rows. */
+function runIn(candidate, fn) {
+  return runWithMt(mtOf(candidate), fn);
 }
 
 function newToken() { return crypto.randomBytes(24).toString('hex'); }
@@ -64,24 +111,24 @@ function addDays(days) {
 
 async function candidateById(id) {
   var k = await knex();
-  return k('candidates').where({ id: id, isActive: true }).first();
+  return scoped(k('candidates')).where({ id: id, isActive: true }).first();
 }
 
 async function candidateByToken(token) {
   if (!TOKEN_RE.test(String(token || ''))) return null;
   var k = await knex();
-  return k('candidates').where({ token: token, isActive: true }).first();
+  return k('candidates').where({ token: token, isActive: true }).first();   // unscoped: the token finds the company
 }
 
 async function interviewById(id) {
   if (!id) return null;
   var k = await knex();
-  return k('interviews').where({ id: id, isActive: true }).first();
+  return scoped(k('interviews')).where({ id: id, isActive: true }).first();
 }
 
 async function questionsOf(interviewId) {
   var k = await knex();
-  var rows = await k('interview_questions').where({ interviewId: interviewId, isActive: true }).orderBy([{ column: 'position' }, { column: 'recordCreatedDate' }]);
+  var rows = await scoped(k('interview_questions')).where({ interviewId: interviewId, isActive: true }).orderBy([{ column: 'position' }, { column: 'recordCreatedDate' }]);
   return rows.map(function(q) {
     return { id: q.id, text: q.question, thinkSeconds: Number(q.thinkSeconds), answerSeconds: Number(q.answerSeconds) };
   });
@@ -101,25 +148,25 @@ function linkState(candidate, interview) {
 async function addEvent(candidateId, kind, atMs, detail) {
   var k = await knex();
   var flag = FLAG_KINDS.indexOf(kind) !== -1;
-  await k('interview_events').insert({
+  await k('interview_events').insert(stamp({
     id: generateId(),
     candidateId: candidateId,
     kind: String(kind).slice(0, 40),
     atMs: Number.isFinite(Number(atMs)) ? Math.max(0, Math.round(Number(atMs))) : null,
     detail: detail === undefined || detail === null ? null : JSON.stringify(detail),
     flag: flag
-  });
-  if (flag) await k('candidates').where({ id: candidateId }).increment('flags', 1);
+  }));
+  if (flag) await scoped(k('candidates')).where({ id: candidateId }).increment('flags', 1);
 }
 
 async function eventsOf(candidateId) {
   var k = await knex();
-  return k('interview_events').where({ candidateId: candidateId }).orderBy('recordCreatedDate', 'desc').limit(MAX_EVENTS);
+  return scoped(k('interview_events')).where({ candidateId: candidateId }).orderBy('recordCreatedDate', 'desc').limit(MAX_EVENTS);
 }
 
 async function eventCount(candidateId) {
   var k = await knex();
-  var row = await k('interview_events').where({ candidateId: candidateId }).count({ n: '*' }).first();
+  var row = await scoped(k('interview_events')).where({ candidateId: candidateId }).count({ n: '*' }).first();
   return Number(row && row.n) || 0;
 }
 
@@ -134,7 +181,7 @@ async function start(candidate, o) {
   var rel = path.join('interviews', candidate.id, 'recording.' + extensionFor(o.mimeType));
   var file = dataDir.resolve(rel, 'The recording');
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  var n = await k('candidates')
+  var n = await scoped(k('candidates'))
     .where({ id: candidate.id, status: 'invited' })
     .update({
       status: 'started', startedAt: new Date(), finishedAt: null, endedBy: null, durationSeconds: null,
@@ -169,7 +216,7 @@ async function writePiece(candidate, seq, body) {
     fs.closeSync(fd);
   }
   var k = await knex();
-  var n = await k('candidates').where({ id: candidate.id, chunks: expected, status: 'started' })
+  var n = await scoped(k('candidates')).where({ id: candidate.id, chunks: expected, status: 'started' })
     .update({ chunks: expected + 1, bytes: offset + body.length });
   if (!n) throw httpError(409, 'Another copy of this page is sending pieces.', 'CONCURRENT');
   return { seq: seq, next: expected + 1 };
@@ -180,7 +227,7 @@ async function finish(candidate, o) {
   if (candidate.status !== 'started') throw httpError(409, 'This interview is not recording.', 'NOT_RECORDING');
   var k = await knex();
   var endedBy = String(o.endedBy || 'completed').slice(0, 30);
-  var n = await k('candidates').where({ id: candidate.id, status: 'started' }).update({
+  var n = await scoped(k('candidates')).where({ id: candidate.id, status: 'started' }).update({
     status: endedBy === 'completed' ? 'completed' : 'ended_early',
     endedBy: endedBy,
     finishedAt: new Date(),
@@ -215,12 +262,12 @@ async function sendRecording(candidateId) {
   var k = await knex();
   var candidate = await candidateById(candidateId);
   if (!candidate || !candidate.recordingPath) return { ok: false, reason: 'No recording.' };
-  var claimed = await k('candidates').where({ id: candidateId }).whereIn('storageStatus', ['pending', 'failed']).update({ storageStatus: 'sending', storageError: null });
+  var claimed = await scoped(k('candidates')).where({ id: candidateId }).whereIn('storageStatus', ['pending', 'failed']).update({ storageStatus: 'sending', storageError: null });
   if (!claimed) return { ok: false, reason: 'Already being sent, or already stored.' };
   try {
     var interview = await interviewById(candidate.interviewId);
     if (!interview || !interview.storageId) throw new Error('The interview says nowhere to store recordings — pick one in the interview\'s "Store recordings in".');
-    var row = await k('connection_info').where({ id: interview.storageId, isActive: true }).first('connectionType', 'label');
+    var row = await scoped(k('connection_info')).where({ id: interview.storageId, isActive: true }).first('connectionType', 'label');
     if (!row) throw new Error('The connection "Store recordings in" names was removed. Pick another in the interview.');
     var login = await require('@xeplr/connections').resolveConnection(interview.storageId);
     if (!login) throw new Error('The connection could not be opened.');
@@ -244,14 +291,14 @@ async function sendRecording(candidateId) {
       throw new Error('"' + row.label + '" is a ' + row.connectionType + ' connection — recordings go to an S3 bucket or a Google Drive folder.');
     }
 
-    await k('candidates').where({ id: candidateId }).update({ storageStatus: 'stored', storedAt: JSON.stringify(where), storageError: null, recordModifiedDate: new Date() });
+    await scoped(k('candidates')).where({ id: candidateId }).update({ storageStatus: 'stored', storedAt: JSON.stringify(where), storageError: null, recordModifiedDate: new Date() });
     await addEvent(candidateId, 'stored', null, { where: where.text, connection: row.label });
     // Stored: the local copy has done its job (the data folder is not an archive).
     try { fs.unlinkSync(file); } catch (_) { /* already gone */ }
     return { ok: true, where: where };
   } catch (err) {
     var reason = String((err && err.message) || err).slice(0, 1000);
-    await k('candidates').where({ id: candidateId }).update({ storageStatus: 'failed', storageError: reason, recordModifiedDate: new Date() });
+    await scoped(k('candidates')).where({ id: candidateId }).update({ storageStatus: 'failed', storageError: reason, recordModifiedDate: new Date() });
     await addEvent(candidateId, 'store-failed', null, { reason: reason });
     console.warn('[interviews] could not store the recording of candidate ' + candidateId + ': ' + reason);
     return { ok: false, reason: reason };
@@ -290,6 +337,9 @@ module.exports = {
   writePiece: writePiece,
   finish: finish,
   sendRecording: sendRecording,
+  scoped: scoped,
+  mtOf: mtOf,
+  runIn: runIn,
   storedWhere: storedWhere,
   linkFor: linkFor
 };

@@ -3,6 +3,10 @@
 // that need it ready.
 var { getConnection } = require('@xeplr/db');
 
+// TENANCY — the levels data belongs to (company), from tenancy.js.
+// The UI registers the same ones, so its requests carry the same headers.
+require('@xeplr/db').registerMTs(require('../tenancy').slots);
+
 // No `|| 'hirix_api'` fallback. DB_API is required at startup
 // (env.required.js), so a default could only ever fire in a process that
 // skipped that check — and silently connecting to a database nobody named is

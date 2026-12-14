@@ -1,0 +1,29 @@
+{
+  "entity": "team_member",
+  "columns": 2,
+  "openIn": "popup",
+  "listColumns": ["name", "email", "role", "status"],
+  "fields": [
+    { "label": "Name", "required": true, "validation": { "maxLength": 120 } },
+    { "label": "Email", "type": "email", "required": true },
+    {
+      "label": "Role",
+      "type": "radio",
+      "required": true,
+      "options": [
+        { "id": "recruiter", "name": "Recruiter — interviews and candidates" },
+        { "id": "company_admin", "name": "Company admin — also the team, connections and forms" }
+      ]
+    },
+    {
+      "label": "Status",
+      "type": "dropdown",
+      "hidden": true,
+      "options": [
+        { "id": "invited", "name": "Invited" },
+        { "id": "active", "name": "Active" }
+      ]
+    },
+    { "label": "User", "name": "userId", "hidden": true, "validation": { "maxLength": 25 } }
+  ]
+}

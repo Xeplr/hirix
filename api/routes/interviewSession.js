@@ -22,6 +22,19 @@ var interviews = require('../interviews');
 
 var router = express.Router();
 
+// Everything after the token runs INSIDE the candidate's company: their
+// interview and questions are read from it, the recording is written to its
+// folder (<XEPLR_DATA_DIR>/hirix/<company>/interviews/…), the timeline rows
+// are stamped with it, and the upload afterwards inherits it. The token is the
+// one thing looked up across companies.
+router.param('token', function(req, res, next, token) {
+  if (!interviews.TOKEN_RE.test(String(token))) return next();
+  interviews.candidateByToken(token).then(function(candidate) {
+    if (!candidate) return next();
+    interviews.runIn(candidate, next);
+  }, next);
+});
+
 var WORDS = {
   closed: 'This interview is closed. Contact the person who sent you the link.',
   done: 'This interview has already been completed. Thank you!',

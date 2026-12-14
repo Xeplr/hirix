@@ -1,0 +1,62 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "my_interview_list",
+  "name": "My interviews",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 900,
+  "layout": "flow",
+  "nodes": [
+    {
+      "id": "interviews",
+      "type": "list",
+      "x": 0.02,
+      "y": 0.02,
+      "w": 0.96,
+      "h": 0.9,
+      "z": 1,
+      "props": {
+        "title": "My interviews",
+        "rowsFrom": "myInterviews",
+        "actions": [],
+        "filters": [
+          {
+            "key": "open",
+            "label": "To do"
+          },
+          {
+            "key": "all",
+            "label": "All"
+          }
+        ],
+        "columns": [
+          {
+            "field": "interview",
+            "label": "Interview",
+            "sub": "company"
+          },
+          {
+            "field": "state",
+            "label": "Status",
+            "text": "stateText",
+            "display": "chip",
+            "toneFrom": "tone"
+          },
+          {
+            "field": "expiresAt",
+            "label": "Link open until",
+            "text": "expiresText"
+          }
+        ],
+        "rowMenu": [
+          {
+            "label": "Open the interview",
+            "action": "link",
+            "field": "link"
+          }
+        ]
+      }
+    }
+  ]
+}

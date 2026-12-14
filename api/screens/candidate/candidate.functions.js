@@ -5,6 +5,9 @@
 // sending it to storage are api/interviews.
 
 var { register } = require('@xeplr/actions');
+// factory.table(name): another table, this company's rows only (ctx.db() in a
+// screen event is this form's own table).
+var factory = require('@xeplr/factory');
 var interviews = require('../../interviews');
 
 // Written by the server only — the recorder, the storage, these functions.
@@ -62,7 +65,7 @@ register({
   execute: async function(ctx) {
     var v = Object.assign({}, ctx.values);
     v.email = String(v.email || '').trim().toLowerCase();
-    var interview = await ctx.knex('interviews').where({ id: v.interviewId, isActive: true }).first();
+    var interview = await factory.table('interviews').where({ id: v.interviewId, isActive: true }).first();
     if (!interview) ctx.reject('Pick an interview', { field: 'interviewId' });
 
     if (ctx.isNew) {
@@ -199,7 +202,7 @@ register({
 
     if (input.do === 'retry_upload') {
       if (c.storageStatus !== 'failed') system.reject('The recording is not waiting to be sent again');
-      await system.knex('candidates').where({ id: c.id, storageStatus: 'failed' }).update({ storageStatus: 'pending' });
+      await system.db('candidates').where({ id: c.id, storageStatus: 'failed' }).update({ storageStatus: 'pending' });
       await interviews.addEvent(c.id, 'send-again', null, { by: by });
       setImmediate(function() { interviews.sendRecording(c.id).catch(function() {}); });
       return { message: 'Sending the recording again — this page shows when it is stored.' };
@@ -210,7 +213,7 @@ register({
       if (c.storageStatus === 'pending' || c.storageStatus === 'sending') system.reject('Their recording is still being sent — wait until it is stored');
       var interview = await interviews.interviewById(c.interviewId);
       if (!interview || interview.status !== 'open') system.reject('The interview is closed — open it first');
-      await system.knex('candidates').where({ id: c.id }).update({
+      await system.db('candidates').where({ id: c.id }).update({
         token: interviews.newToken(), status: 'invited', expiresAt: interviews.addDays(interview.linkDays),
         startedAt: null, finishedAt: null, endedBy: null, durationSeconds: null, flags: 0, chunks: 0, bytes: 0,
         mimeType: null, recordingPath: null, storageStatus: 'none', storedAt: null, storageError: null, recordModifiedDate: new Date()

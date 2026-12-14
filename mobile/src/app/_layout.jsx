@@ -14,6 +14,8 @@ import { CameraView, Camera } from 'expo-camera'
 import { hydrateStorage, startSession, useSession } from '@xeplr/ui-account/native'
 import { NativeHostProvider, NativeInsets, NativeTheme, DARK, LIGHT, useNativeTheme } from '@xeplr/ui-factory/native'
 import { APP_NAME, BUILT_IN_SERVER, devServer } from '../lib/app.js'
+import { registerMTs, scopeChosen } from '@xeplr/ui-account/native'
+import { TENANCY } from '../lib/app.js'
 
 const PICKERS = { ImagePicker, DocumentPicker, DateTimePicker, DateTimePickerAndroid, CameraView, Camera }
 
@@ -23,6 +25,8 @@ function Frame() {
   const { signedIn, server } = useSession()
   const segments = useSegments()
   if (!signedIn && segments[0] !== 'login') return <Redirect href="/login" />
+  // The company first (once — the choice is remembered).
+  if (signedIn && !scopeChosen(TENANCY.levels) && segments[0] !== 'select') return <Redirect href="/select" />
   return (
     <NativeInsets value={insets}>
       <NativeHostProvider modules={PICKERS} baseUrl={server} appName={APP_NAME}>
@@ -40,6 +44,7 @@ export default function RootLayout() {
   useEffect(() => {
     hydrateStorage({ AsyncStorage, prefix: 'hirix', web: Platform.OS === 'web' })
       .then(() => {
+        registerMTs(TENANCY.slots)
         startSession({ builtInServer: BUILT_IN_SERVER, suggested: devServer() })
         setReady(true)
       }, (e) => setFailed(e.message || 'Could not start'))

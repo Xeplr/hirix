@@ -23,6 +23,7 @@ export default function Menu() {
         footer={(
           <View style={{ marginTop: 24 }}>
             <Text style={{ color: t.muted, marginBottom: 8, fontSize: 12 }}>{server}</Text>
+            <View style={{ marginBottom: 10 }}><Btn label="Switch company" onPress={() => router.push('/select')} /></View>
             <Btn label="Sign out" onPress={() => { signOut(); router.replace('/login') }} />
           </View>
         )} />

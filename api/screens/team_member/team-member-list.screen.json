@@ -1,0 +1,50 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "team_member_list",
+  "name": "Team members",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "nodes": [
+    {
+      "id": "list",
+      "type": "list",
+      "x": 0.04,
+      "y": 0.04,
+      "w": 0.92,
+      "h": 0.8,
+      "z": 1,
+      "props": {
+        "title": "Team members",
+        "pageSize": 10,
+        "actions": [
+          "new",
+          "edit",
+          "delete"
+        ],
+        "openIn": "popup",
+        "editScreen": "team_member_edit",
+        "columns": [
+          {
+            "field": "name",
+            "label": "Name"
+          },
+          {
+            "field": "email",
+            "label": "Email"
+          },
+          {
+            "field": "role",
+            "label": "Role"
+          },
+          {
+            "field": "status",
+            "label": "Status"
+          }
+        ]
+      }
+    }
+  ],
+  "source": "team_members"
+}

@@ -43,6 +43,16 @@
       "screen": "candidate_edit"
     },
     {
+      "path": "/team",
+      "menu": "Team",
+      "screen": "team_member_list"
+    },
+    {
+      "path": "/my-interviews",
+      "menu": "My interviews",
+      "screen": "my_interview_list"
+    },
+    {
       "path": "/interview/:token",
       "screen": "interview_session — a recorder control; on a phone it says to use a computer (Chrome or Edge)"
     },
@@ -62,6 +72,11 @@
       "path": "/flows",
       "menu": "Flows",
       "screen": "the journeys to start — NativeFlows on a phone"
+    },
+    {
+      "path": "/select",
+      "menu": "Switch company",
+      "screen": "the company picker — NativeScopePicker on a phone"
     }
   ],
   "webOnly": [

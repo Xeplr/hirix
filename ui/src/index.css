@@ -401,9 +401,20 @@ a.app-btn { display: inline-block; text-decoration: none; line-height: normal; }
    app's own chrome: room for the top bar instead of the rail, tighter page
    padding, fields one per row, tables that scroll inside their own box
    rather than widening the page, and buttons a thumb can hit. */
+/* The candidate's interview page (/interview/:token): outside the app's
+   shell, so it paints its own page in the theme's colours. */
+.app-interview {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 32px 24px;
+  background: var(--xeplr-bg-primary);
+  color: var(--xeplr-text-primary);
+}
+
 @media (max-width: 640px) {
   .app { padding-left: 0; padding-top: var(--xeplr-nav-bar-height, 52px); }
   .main { padding: 16px 12px; }
+  .app-interview { padding: 16px 12px; }
   .app-page h1 { font-size: 22px; }
   .app-welcome h1 { font-size: 24px; }
 

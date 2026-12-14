@@ -37,7 +37,12 @@ module.exports = {
     require('./interview_question/interview-question-list.screen.json'),
     require('./candidate/candidate-edit.screen.json'),
     require('./candidate/candidate-list.screen.json'),
-    require('./interview_session/interview-session.screen.json')
+    require('./interview_session/interview-session.screen.json'),
+    // The company's people: recruiters and company admins (CompanyAdmin only).
+    require('./team_member/team-member-edit.screen.json'),
+    require('./team_member/team-member-list.screen.json'),
+    // A signed-in candidate's own invitations, across companies (Candidate role).
+    require('./my_interview/my-interview-list.screen.json')
   ],
 
   // How each table's values are shaped — see task/task.model.js.
@@ -45,6 +50,7 @@ module.exports = {
     require('./task/task.model'),
     require('./interview/interview.model'),
     require('./interview_question/interview-question.model'),
-    require('./candidate/candidate.model')
+    require('./candidate/candidate.model'),
+    require('./team_member/team-member.model')
   ]
 };

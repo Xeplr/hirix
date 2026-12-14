@@ -114,6 +114,7 @@ Every one of these checks the same sign-in token, so one login covers them all.
 - **App settings** — in the settings menu, for Super Admin: every setting the install runs with (its env file), changed in place; the app restarts into the change, and every change is recorded (`@xeplr/setup`, `@xeplr/ui-setup`). Before the first setup the API serves a setup page instead — see Production.
 - **Connections** — in the settings menu, for admins: the systems this app reads from and writes to — a Google Sheet (upload the Google key file; it says which address to share each sheet with), a Shopify store, a database, another system's API, an S3 bucket. "Add a connection" asks *what* first, then only that type's fields; passwords and keys are stored encrypted and never shown again. A flow step or a job names a saved connection and gets its login only while it runs (`@xeplr/connections`, `@xeplr/ui-connections`).
 - **Configure UI** — in the settings menu, for Super Admin: every form (make one, design it, publish it, add it to the side rail), every flow (screens one after another — each screen's events, and where it goes next) and the side rail itself (rename, reorder, hide).
+- **Video interviews** — Interviews, Candidates, Team, My interviews and the recorded sitting (see "Video interviews" below).
 - **Flows** — in the side rail: the journeys people can start, run by `@xeplr/workflow-api` inside the API.
 - **A phone app** — `mobile/` (Expo): every form added to the menu, its list, add / edit, its buttons and the journeys, drawn natively from what the server holds — no screen code, nothing to change when a form is added (see `mobile/README.md`).
 - **Functions** — `api/functions/`: your code, registered by event and picked by name in a screen's events or a flow step (see "Functions" below).
@@ -130,6 +131,32 @@ dropdown in the designer; and what still needs a page written by hand.
 
   > Create a new UI for farming departments. One record is a farming department with: Name (required), Region (dropdown: North, South, East, West), Area in acres (number, at least 0), Started on (date), Notes (long text). Show Name, Region and Area in the list. Follow "Create a new UI" in CLAUDE.md.
 
+## Video interviews
+
+A company asks a candidate a few questions; the candidate answers on camera in one sitting, and the recording goes to the company's own S3 bucket or Google shared drive. Every form here is a screen (JSON in `api/screens/`); the recording itself is the factory's `recorder` control (`api/screens/interview_session/`).
+
+**Companies.** Each company is a tenant: `mtId1`, sent by the browser as the `x-company-id` header (`AUTH_TENANT_HEADER`). Whoever creates a company (`/select` → add a company) becomes its **CompanyAdmin**. Interviews, candidates, recordings, timelines and files are the company's only — another company's are not found, and files go to `XEPLR_DATA_DIR/hirix/<company>/interviews/`.
+
+**Roles** (`api/migrations-auth/0009_hiring_roles.sql`):
+
+| role | who | gets it how | may |
+|---|---|---|---|
+| **Super Admin** | runs the install | made at setup | everything, and designs/publishes forms |
+| **CompanyAdmin** | runs a company | creating the company | everything a recruiter may, plus **Team**, Connections and the company's people |
+| **Recruiter** | hires for a company | added on **Team** by a company admin (an invitation email when they have no account) | Interviews, their questions, Candidates (links, details, timeline, "New link") |
+| **Candidate** | is interviewed | signing up (`AUTH_REGISTER_ROLES=Candidate`) | **My interviews**: the interviews sent to their email, in any company — nothing of a company's |
+
+Taking an interview needs no account: the link (`INTERVIEW_LINK_URL/<token>`) works for one sitting until it expires. A candidate who signs up with the same email also sees it under My interviews. Someone who signs up to *hire* starts as a Candidate and adds their company ("Hiring? Add your company"), which makes them its CompanyAdmin.
+
+**The sitting.** Google Chrome or Microsoft Edge on a computer (only they can tell a second screen is attached), camera and microphone on, one screen, full screen. Leaving the tab or full screen, a second screen appearing or the camera stopping is put on the timeline and, as the interview says (`onLeave`), noted or ends the sitting. One video for the whole sitting, sent in pieces as it records (`/api/interview-session/:token`), so a crash keeps what was sent.
+
+**Where recordings go** — per interview, **Store recordings in**: a saved connection (Settings → Connections):
+
+- **S3 bucket** — bucket, region, keys (`@xeplr/actions` `s3-upload`).
+- **Google shared drive** — the service account's JSON key and the folder's link. Add the service account's email to the shared drive as a Content manager; My Drive folders are refused (a service account has no storage of its own). **Test** checks the folder. Uploaded with `@xeplr/actions` `drive-upload` (resumable, in pieces).
+
+The candidate page shows *stored*, or the error and a retry.
+
 ## Flows
 
 Your forms, one after another. Design one in **Configure UI → Flows**: pick the screens, and for each one say what runs around its records (its **events**) and where the journey goes once it is saved — a screen, a **function that decides**, or the end. Publish it, and people start it from **Flows** in the side rail (or at `/journey/<key>`). The run id joins the address once it starts, so a journey can be reloaded, left, or handed to someone else and opened on the step it is on.
@@ -139,7 +166,7 @@ Flows are run by **`@xeplr/workflow-api`**, **inside this API** — `bin/www` st
 | | |
 |---|---|
 | **Database** | its own, `DB_WORKFLOW` (`hirix_workflow`), beside this app's — a sub-product embedded in an app keeps its tables apart. Created and migrated the first time the API starts. Each screen still saves into its own table in `DB_API`. |
-| **Tenancy** | none, like the rest of this app — flows belong to the whole app. Workflow never creates companies or workspaces of its own. |
+| **Tenancy** | this app's — flows and runs belong to the company chosen after signing in, checked by the same membership gate as everything else. Workflow never creates companies or workspaces of its own. |
 | **Permissions** | each route checks the caller's (`List flows`, `Start flow run`, `Publish flow`…), granted by `@xeplr/workflow-api`'s `migrations-auth`, which `XEPLR_AUTH_MIGRATIONS` loads. |
 | **Its clock** | `@xeplr/jobs`, started with it, in a database of its own, `DB_JOBS` (`hirix_jobs`), created and migrated on first start. Workflow runs no timer: a flow on a schedule is a job, and everything that falls due with time — a Wait box running out, a reminder or an escalation, a run whose process died — is one system job, every minute. There are no jobs screens in this app; the jobs only run. |
 

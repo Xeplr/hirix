@@ -12,6 +12,7 @@ export const APP_MENU_KEYS = [
   'Home',
   'Tasks',
   'Flows',
+  'Switch company',
   'Admin',
   'Configure UI',
   'Connections',
