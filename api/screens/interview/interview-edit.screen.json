@@ -1,0 +1,267 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "interview_edit",
+  "name": "Add / edit interview",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "nodes": [
+    {
+      "id": "label",
+      "type": "label",
+      "x": 0.04,
+      "y": 0.04,
+      "w": 0.92,
+      "h": 0.07,
+      "z": 1,
+      "props": {
+        "text": "Add / edit interview",
+        "variant": "heading"
+      }
+    },
+    {
+      "id": "stepper",
+      "type": "stepper",
+      "x": 0.04,
+      "y": 0.15,
+      "w": 0.92,
+      "h": 0.09,
+      "z": 2,
+      "props": {
+        "steps": [
+          {
+            "key": "interview",
+            "label": "Interview"
+          },
+          {
+            "key": "questions",
+            "label": "Questions"
+          }
+        ],
+        "showNumbers": true
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 0.04,
+      "y": 0.28,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 3,
+      "props": {
+        "label": "Name",
+        "required": true,
+        "placeholder": "Backend engineer — first round",
+        "validation": {
+          "maxLength": 120
+        },
+        "name": "name"
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
+      }
+    },
+    {
+      "id": "status",
+      "type": "radio",
+      "x": 0.04,
+      "y": 0.4,
+      "w": 0.4475,
+      "h": 0.065,
+      "z": 4,
+      "props": {
+        "label": "Status",
+        "data": {
+          "source": "static",
+          "options": [
+            {
+              "id": "open",
+              "name": "Open"
+            },
+            {
+              "id": "closed",
+              "name": "Closed"
+            }
+          ]
+        },
+        "layout": "horizontal",
+        "required": true,
+        "default": "open",
+        "name": "status"
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
+      }
+    },
+    {
+      "id": "storageId",
+      "type": "dropdown",
+      "x": 0.5125,
+      "y": 0.4,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 5,
+      "props": {
+        "label": "Store recordings in",
+        "placeholder": "Select…",
+        "data": {
+          "source": "table",
+          "table": "storage_connections"
+        },
+        "name": "storageId",
+        "required": true
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
+      }
+    },
+    {
+      "id": "linkDays",
+      "type": "number",
+      "x": 0.04,
+      "y": 0.52,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 6,
+      "props": {
+        "label": "Link valid for (days)",
+        "name": "linkDays",
+        "required": true,
+        "default": 7,
+        "validation": {
+          "min": 1,
+          "max": 60,
+          "integer": true
+        }
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
+      }
+    },
+    {
+      "id": "onLeave",
+      "type": "radio",
+      "x": 0.5125,
+      "y": 0.52,
+      "w": 0.4475,
+      "h": 0.095,
+      "z": 7,
+      "props": {
+        "label": "Leaving the page",
+        "data": {
+          "source": "static",
+          "options": [
+            {
+              "id": "log",
+              "name": "Noted for the reviewer"
+            },
+            {
+              "id": "end",
+              "name": "Ends the interview"
+            }
+          ]
+        },
+        "layout": "vertical",
+        "name": "onLeave",
+        "required": true,
+        "default": "log"
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
+      }
+    },
+    {
+      "id": "intro",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 0.655,
+      "w": 0.92,
+      "h": 0.18,
+      "z": 8,
+      "props": {
+        "label": "What candidates read before they start",
+        "name": "intro",
+        "placeholder": "Thanks for applying. You'll answer a few questions on camera…",
+        "validation": {
+          "maxLength": 2000
+        }
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
+      }
+    },
+    {
+      "id": "questionsHelp",
+      "type": "label",
+      "x": 0.04,
+      "y": 0.28,
+      "w": 0.92,
+      "h": 0.05,
+      "z": 9,
+      "props": {
+        "text": "Asked in this order, one at a time. Save the interview first, then add its questions.",
+        "variant": "text"
+      },
+      "step": {
+        "of": "stepper",
+        "index": 1
+      }
+    },
+    {
+      "id": "questions",
+      "type": "list",
+      "x": 0.04,
+      "y": 0.36,
+      "w": 0.92,
+      "h": 0.5,
+      "z": 10,
+      "props": {
+        "title": "Questions",
+        "pageSize": 50,
+        "actions": [
+          "new",
+          "edit",
+          "delete"
+        ],
+        "openIn": "popup",
+        "source": "interview_questions",
+        "belongsTo": "interviewId",
+        "editScreen": "interview_question_edit",
+        "columns": [
+          {
+            "field": "position",
+            "label": "Order"
+          },
+          {
+            "field": "question",
+            "label": "Question"
+          },
+          {
+            "field": "thinkSeconds",
+            "label": "Think (s)"
+          },
+          {
+            "field": "answerSeconds",
+            "label": "Answer (s)"
+          }
+        ]
+      },
+      "step": {
+        "of": "stepper",
+        "index": 1
+      }
+    }
+  ],
+  "source": "interviews",
+  "events": {
+    "beforeSave": "checkInterview"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Hirix",
+    "slug": "hirix",
+    "scheme": "hirix",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.example.hirix" },
+    "android": { "package": "com.example.hirix" },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "@react-native-community/datetimepicker",
+      ["expo-camera", { "cameraPermission": "Hirix uses the camera to take photos and read barcodes", "recordAudioAndroid": false, "barcodeScannerEnabled": true }],
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+    ]
+  }
+}

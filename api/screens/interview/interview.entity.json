@@ -1,0 +1,61 @@
+{
+  "entity": "interview",
+  "columns": 2,
+  "openIn": "page",
+  "fields": [
+    {
+      "type": "stepper",
+      "steps": ["Interview", "Questions"]
+    },
+    {
+      "label": "Name",
+      "step": "Interview",
+      "required": true,
+      "placeholder": "Backend engineer — first round",
+      "validation": { "maxLength": 120 },
+      "width": "full"
+    },
+    {
+      "label": "Status",
+      "type": "radio",
+      "options": ["Open", "Closed"],
+      "default": "open",
+      "required": true,
+      "layout": "horizontal"
+    },
+    {
+      "label": "Store recordings in",
+      "name": "storageId",
+      "type": "dropdown",
+      "table": "storage_connections",
+      "required": true
+    },
+    {
+      "label": "Link valid for (days)",
+      "name": "linkDays",
+      "type": "number",
+      "default": 7,
+      "required": true,
+      "validation": { "min": 1, "max": 60, "integer": true }
+    },
+    {
+      "label": "Leaving the page",
+      "name": "onLeave",
+      "type": "radio",
+      "options": [
+        { "id": "log", "name": "Noted for the reviewer" },
+        { "id": "end", "name": "Ends the interview" }
+      ],
+      "default": "log",
+      "required": true
+    },
+    {
+      "label": "What candidates read before they start",
+      "name": "intro",
+      "type": "textarea",
+      "placeholder": "Thanks for applying. You'll answer a few questions on camera…",
+      "validation": { "maxLength": 2000 }
+    }
+  ],
+  "listColumns": ["name", "status", "storageId", "linkDays"]
+}

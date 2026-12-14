@@ -1,0 +1,50 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "interview_list",
+  "name": "Interviews",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "nodes": [
+    {
+      "id": "list",
+      "type": "list",
+      "x": 0.04,
+      "y": 0.04,
+      "w": 0.92,
+      "h": 0.8,
+      "z": 1,
+      "props": {
+        "title": "Interviews",
+        "pageSize": 10,
+        "actions": [
+          "new",
+          "edit",
+          "delete"
+        ],
+        "openIn": "page",
+        "editScreen": "interview_edit",
+        "columns": [
+          {
+            "field": "name",
+            "label": "Name"
+          },
+          {
+            "field": "status",
+            "label": "Status"
+          },
+          {
+            "field": "storageId",
+            "label": "Store recordings in"
+          },
+          {
+            "field": "linkDays",
+            "label": "Link valid for (days)"
+          }
+        ]
+      }
+    }
+  ],
+  "source": "interviews"
+}
