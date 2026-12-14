@@ -12,6 +12,9 @@
  *   - a feature whose settings are missing is OFF, the app runs:
  *       email   SMTP_* (when EMAIL_PROVIDER is smtp) — without it nobody but
  *               the Super Admin can get in (no invites, resets, activations).
+ *       googleDrive  GOOGLE_OAUTH_CLIENT_ID / _SECRET — without them
+ *               "Google Drive (sign in)" (a Gmail account's own Drive) is not
+ *               offered; S3 and shared drives still are.
  *
  * After setup the same schema is the Super Admin's App settings page
  * (routes/appSettings.js, @xeplr/ui-setup in the UI).
@@ -30,6 +33,8 @@ var setup = require('@xeplr/setup');
 var CONNECTIONS = ['HIRIX_CONNECTION', 'AUTH_DB_CONNECTION_INFO_ENCRYPTED'];
 var DATABASES = ['DB_API', 'AUTH_DB_NAME', 'DB_WORKFLOW', 'DB_JOBS'];
 var SMTP = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM'];
+// "Sign in with Google" for a Google Drive connection (a Gmail account's own Drive).
+var GOOGLE = ['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET'];
 
 function notExample(v) { return /@example\.(com|org)$/.test(v) ? 'still the example address' : null; }
 
@@ -76,6 +81,8 @@ function about(encrypt, decrypt) {
     AUTH_RESET_URL: { kind: 'derived', from: ['SERVER_NAME'], derive: function(v) { return publicUrl(v) + '/auth/reset-password'; }, label: 'Password reset link' },
     // A candidate's video-interview link is this + /<token> (api/interviews).
     INTERVIEW_LINK_URL: { kind: 'derived', from: ['SERVER_NAME'], derive: function(v) { return publicUrl(v) + '/interview'; }, label: 'Interview link' },
+    GOOGLE_SIGN_IN_RETURN_URL: { kind: 'derived', from: ['SERVER_NAME'], derive: function(v) { return publicUrl(v) + '/api/connections/sign-in/return'; }, label: 'Google sign-in return address',
+      help: 'Add it to the Google OAuth client\'s Authorised redirect URIs.' },
 
     // Where THIS server reaches the sign-in service (not the public address).
     AUTH_URL: { kind: 'derived', from: ['AUTH_PORT'], derive: function(v) { return 'http://127.0.0.1:' + v.AUTH_PORT; }, label: 'Sign-in service address' },
@@ -100,7 +107,10 @@ function about(encrypt, decrypt) {
     SMTP_HOST: { label: 'Mail server', help: 'Activation, invite and reset emails go out through it.' },
     SMTP_USER: { label: 'Mail user' },
     SMTP_PASS: { label: 'Mail password', secret: true },
-    SMTP_FROM: { label: 'Mail from address', validate: notExample }
+    SMTP_FROM: { label: 'Mail from address', validate: notExample },
+    GOOGLE_OAUTH_CLIENT_ID: { label: 'Google OAuth client ID',
+      help: 'Google Cloud → APIs & Services → Credentials → Create credentials → OAuth client ID → Web application. Add the Google sign-in return address as an Authorised redirect URI, and turn on the Google Drive API.' },
+    GOOGLE_OAUTH_CLIENT_SECRET: { label: 'Google OAuth client secret', secret: true }
   };
   var login = encrypt ? encryptedLogin(encrypt) : null;
   CONNECTIONS.forEach(function(name) {
@@ -122,10 +132,15 @@ function about(encrypt, decrypt) {
 /** The schema for an env as it stands (mail is asked only when it goes out over SMTP). */
 function schemaFor(env, required, encrypt, decrypt) {
   var core = required.concat(CONNECTIONS, ['AUTH_INVITE_URL', 'LOG_DIR']);
-  var lists = { core: core };
+  // The return address is worked out from SERVER_NAME, but it is the feature's:
+  // never a core setting an existing install would stop and wait for.
+  var lists = { core: core, googleDrive: GOOGLE.concat(['GOOGLE_SIGN_IN_RETURN_URL']) };
   if ((env.EMAIL_PROVIDER || 'smtp') === 'smtp') lists.email = SMTP;
   return setup.fromRequired(lists, about(encrypt, decrypt), {
-    features: { email: { label: 'Email', help: 'Without it only the Super Admin can get in: invites, activations and password resets each send a link.' } },
+    features: {
+      email: { label: 'Email', help: 'Without it only the Super Admin can get in: invites, activations and password resets each send a link.' },
+      googleDrive: { label: 'Google Drive (sign in)', help: 'Without it recordings go to S3 or a Workspace shared drive only; with it a company may sign in with any Google account, Gmail too, and keep recordings in its own Drive.' }
+    },
     checks: [setup.checks.postgres({ label: 'Database login' })]
   });
 }

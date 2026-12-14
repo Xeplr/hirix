@@ -75,9 +75,24 @@ async function start() {
   // SAVED CONNECTIONS (Settings → Connections): databases, APIs, S3, Shopify,
   // Google Sheets. Sealed with ENCRYPTION_KEY; a flow step or a job names one
   // by id and gets the login only while it runs (workflow.js).
-  // Plus GOOGLE DRIVE (api/interviews/googleDrive.js): a folder in a shared
-  // drive, where an interview may keep its recordings (S3 is built in).
-  require('@xeplr/connections').configure({ add: [require('../interviews/googleDrive').type] });
+  // Plus two GOOGLE DRIVES where an interview may keep its recordings (S3 is
+  // built in): a folder in a Workspace shared drive, with a service account
+  // key (api/interviews/googleDrive.js); and a person's own Drive — a Gmail
+  // account works — they sign in to with Google (google_drive_account). The
+  // second needs the app's Google OAuth client (GOOGLE_OAUTH_CLIENT_ID /
+  // _SECRET, optional: without them it is not offered); Google sends the
+  // sign-in window back to GOOGLE_SIGN_IN_RETURN_URL (public, app.js).
+  var connections = require('@xeplr/connections');
+  var googleSignIn = process.env.GOOGLE_OAUTH_CLIENT_ID && process.env.GOOGLE_OAUTH_CLIENT_SECRET && process.env.GOOGLE_SIGN_IN_RETURN_URL;
+  connections.configure({
+    types: connections.types.DEFAULT.concat(googleSignIn ? ['google_drive_account'] : []),
+    add: [require('../interviews/googleDrive').type],
+    signIn: googleSignIn ? {
+      returnUrl: process.env.GOOGLE_SIGN_IN_RETURN_URL,
+      google: { clientId: process.env.GOOGLE_OAUTH_CLIENT_ID, clientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET }
+    } : null
+  });
+  if (!googleSignIn) console.log('[api] Google Drive (sign in) is off: GOOGLE_OAUTH_CLIENT_ID / GOOGLE_OAUTH_CLIENT_SECRET are not set');
 
   // The screens and their models. A malformed model stops startup here,
   // rather than silently never running. What people attach through a form's

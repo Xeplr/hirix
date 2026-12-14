@@ -49,8 +49,8 @@ function folderIdOf(value) {
 
 var type = {
   name: 'google_drive',
-  label: 'Google Drive',
-  description: 'Save files in a folder of a Google Workspace shared drive. Upload a Google service account key, then add it to the shared drive.',
+  label: 'Google Drive (shared drive)',
+  description: 'Google Workspace: save files in a folder of a shared drive. Upload a Google service account key, then add it to the shared drive. For a Gmail account, use Google Drive (sign in).',
   fields: [
     { name: 'key', label: 'Key file', kind: 'file', accept: '.json', required: true,
       help: 'In Google Cloud: IAM → Service accounts → Keys → Add key → JSON. Upload the file it downloads. Turn on the Google Drive API for that project.' },

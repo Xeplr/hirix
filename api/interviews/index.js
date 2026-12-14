@@ -336,13 +336,15 @@ async function sendRecording(candidateId) {
       var res = await actions.runAction(actions.builtins.s3Upload, { connection: login, filePath: candidate.recordingPath, key: key, contentType: contentType });
       if (res.status !== 'success') throw new Error((res.error && res.error.message) || 'S3 refused the upload.');
       where = { text: 's3://' + login.bucket + '/' + key, href: s3ConsoleUrl(login.bucket, login.region, key) };
-    } else if (row.connectionType === 'google_drive') {
+    } else if (row.connectionType === 'google_drive' || row.connectionType === 'google_drive_account') {
+      // A shared-drive folder ({ key, folder }) or a person's own Drive signed
+      // in to ({ account, folderName } — the app's folder there, made on first use).
       var sent = await actions.runAction(actions.builtins.driveUpload, { connection: login, filePath: candidate.recordingPath, name: slug(interview.name) + ' — ' + name, contentType: contentType });
       if (sent.status !== 'success') throw new Error((sent.error && sent.error.message) || 'Google Drive refused the upload.');
       var made = sent.output;
       where = { text: 'Google Drive: ' + (made.name || name), href: made.webViewLink || ('https://drive.google.com/file/d/' + made.id + '/view') };
     } else {
-      throw new Error('"' + row.label + '" is a ' + row.connectionType + ' connection — recordings go to an S3 bucket or a Google Drive folder.');
+      throw new Error('"' + row.label + '" is a ' + row.connectionType + ' connection — recordings go to an S3 bucket or a Google Drive.');
     }
 
     await scoped(k('candidates')).where({ id: candidateId }).update({ storageStatus: 'stored', storedAt: JSON.stringify(where), storageError: null, recordModifiedDate: new Date() });

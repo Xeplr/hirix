@@ -44,9 +44,12 @@ function buildApp(extraRoutes, opts) {
       // The exceptions, and each earns it: a health check has no token to
       // send, and neither does a CANDIDATE opening their interview link — they
       // have no account; the link's own token is the key, and it opens that
-      // one interview only (routes/interviewSession.js). Prefixes, so
-      // '/health' also covers '/health/anything'.
-      publicPaths: ['/health', '/api/interview-session']
+      // one interview only (routes/interviewSession.js). Nor does Google,
+      // sending a "Sign in with Google" window back to the connections'
+      // return page: its sealed state is the key, and it reads no table
+      // (@xeplr/connections lib/browserSignIn.js). Prefixes, so '/health'
+      // also covers '/health/anything'.
+      publicPaths: ['/health', '/api/interview-session', '/api/connections/sign-in/return']
     },
     log: { logDir: process.env.LOG_DIR || './logs' },
     // Puts the request's x-company-id on every query: rows are

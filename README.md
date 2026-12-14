@@ -133,7 +133,7 @@ dropdown in the designer; and what still needs a page written by hand.
 
 ## Video interviews
 
-A company asks a candidate a few questions; the candidate answers on camera in one sitting, and the recording goes to the company's own S3 bucket or Google shared drive. Every form here is a screen (JSON in `api/screens/`); the recording itself is the factory's `recorder` control (`api/screens/interview_session/`).
+A company asks a candidate a few questions; the candidate answers on camera in one sitting, and the recording goes to the company's own S3 bucket, Google shared drive, or the Google Drive of any Google account (Gmail too). Every form here is a screen (JSON in `api/screens/`); the recording itself is the factory's `recorder` control (`api/screens/interview_session/`).
 
 **Companies.** Each company is a tenant: `mtId1`, sent by the browser as the `x-company-id` header (`AUTH_TENANT_HEADER`). Whoever creates a company (`/select` → add a company) becomes its **CompanyAdmin**. Interviews, candidates, recordings, timelines and files are the company's only — another company's are not found, and files go to `XEPLR_DATA_DIR/hirix/<company>/interviews/`.
 
@@ -153,7 +153,14 @@ Taking an interview needs no account: the link (`INTERVIEW_LINK_URL/<token>`) wo
 **Where recordings go** — per interview, **Store recordings in**: a saved connection (Settings → Connections):
 
 - **S3 bucket** — bucket, region, keys (`@xeplr/actions` `s3-upload`).
-- **Google shared drive** — the service account's JSON key and the folder's link. Add the service account's email to the shared drive as a Content manager; My Drive folders are refused (a service account has no storage of its own). **Test** checks the folder. Uploaded with `@xeplr/actions` `drive-upload` (resumable, in pieces).
+- **Google Drive (sign in)** — any Google account, **a Gmail account too**: press **Sign in with Google**, allow the app to keep its files, done. Recordings go into a folder the app makes in that account's My Drive (named in the form, default `Uploads`); the app sees nothing else there (Google's `drive.file` permission). Uses that account's storage (15 GB free on Gmail). If access is removed in the Google account, uploads fail saying "sign in again" — open the connection and sign in again. Offered once the app has its Google sign-in (below).
+- **Google Drive (shared drive)** — Google Workspace: the service account's JSON key and the folder's link. Add the service account's email to the shared drive as a Content manager; My Drive folders are refused (a service account has no storage of its own). **Test** checks the folder. Uploaded with `@xeplr/actions` `drive-upload` (resumable, in pieces).
+
+**Setting up Google sign-in** (once, by whoever runs the app) — without it, Google Drive (sign in) is not offered:
+1. Google Cloud → APIs & Services → **Credentials → Create credentials → OAuth client ID → Web application**. Under **Authorised redirect URIs** add `https://<SERVER_NAME>/api/connections/sign-in/return` (App settings shows it as *Google sign-in return address*).
+2. **Library → Google Drive API → Enable.**
+3. **OAuth consent screen**: the app's name and support email; scopes `openid`, `email` and `…/auth/drive.file`. `drive.file` is not a restricted scope, so publishing needs only Google's basic review, no security assessment. Until it is published, only the test users listed there can sign in.
+4. App settings (or the env file): `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`. The app restarts and the type is offered.
 
 **Made smaller first.** A browser records 2–3 Mbit/s, about 1 GB an hour. Before a recording is stored it is re-encoded (`@xeplr/actions` `video-compress`, ffmpeg from the `ffmpeg-static` package): H.264 MP4, no taller than 720 lines, at most 700 kbit/s. A person at a desk comes out 10–40× smaller (≈ 50–350 MB an hour) and plays in every browser. It takes a few minutes for a long interview, one recording at a time. If it can't be done, the recording is stored as it was and the timeline says why; it is never lost to making it smaller. `npm ci` downloads the ffmpeg binary (~80 MB, from GitHub), so the server needs to reach github.com when it installs.
 
