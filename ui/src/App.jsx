@@ -4,6 +4,11 @@ import { authRoutes, authPath, authFetch, NavPage, ProtectedRoute, useAccess } f
 import { AppSettingsPage } from '@xeplr/ui-setup'
 import Home from './pages/Home.jsx'
 import Tasks from './pages/Tasks.jsx'
+import Interviews from './pages/Interviews.jsx'
+import EditInterview from './pages/EditInterview.jsx'
+import Candidates from './pages/Candidates.jsx'
+import EditCandidate from './pages/EditCandidate.jsx'
+import InterviewSession from './pages/InterviewSession.jsx'
 import EditTask from './pages/EditTask.jsx'
 import FlowDesigner from './pages/FlowDesigner.jsx'
 import Journey from './pages/Journey.jsx'
@@ -22,6 +27,24 @@ const TasksIcon = (
        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M9 11l3 3L22 4" />
     <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+  </svg>
+)
+
+const InterviewsIcon = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M23 7l-7 5 7 5V7z" />
+    <rect x="1" y="5" width="15" height="14" rx="2" />
+  </svg>
+)
+
+const CandidatesIcon = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
   </svg>
 )
 
@@ -90,6 +113,8 @@ function Shell() {
   const drawerItems = useMemo(() => [
     { key: 'Home', icon: HomeIcon, path: '/home', clickHandler: () => navigate('/home') },
     { key: 'Tasks', group: 'Records', icon: TasksIcon, path: '/tasks', clickHandler: () => navigate('/tasks') },
+    { key: 'Interviews', group: 'Hiring', icon: InterviewsIcon, path: '/interviews', clickHandler: () => navigate('/interviews') },
+    { key: 'Candidates', group: 'Hiring', icon: CandidatesIcon, path: '/candidates', clickHandler: () => navigate('/candidates') },
     // Always in the rail — the page says when Xeplr Workflow is not connected.
     { key: 'Flows', group: 'Automation', icon: FlowsIcon, path: '/flows', clickHandler: () => navigate('/flows') },
     // Every form added to the menu, with no code: "form:crop" opens /forms/crop.
@@ -134,6 +159,12 @@ export default function App() {
         {/* The task list opens its form on a page — see Tasks.jsx's onOpenRecord. */}
         <Route path="/tasks/new" element={<EditTask />} />
         <Route path="/tasks/:id" element={<EditTask />} />
+        <Route path="/interviews" element={<Interviews />} />
+        <Route path="/interviews/new" element={<EditInterview />} />
+        <Route path="/interviews/:id" element={<EditInterview />} />
+        <Route path="/candidates" element={<Candidates />} />
+        <Route path="/candidates/new" element={<EditCandidate />} />
+        <Route path="/candidates/:id" element={<EditCandidate />} />
         <Route path="/forms/:form" element={<FormRecords />} />
         <Route path="/configure" element={<ConfigureUI />} />
         <Route path="/settings/connections" element={<Connections />} />
@@ -147,6 +178,8 @@ export default function App() {
         <Route path="/journey/:flow/:run" element={<Journey />} />
       </Route>
 
+      {/* A candidate's interview: no sign-in — the token in the link is the permission (InterviewSession.jsx). */}
+      <Route path="/interview/:token" element={<InterviewSession />} />
       <Route path="*" element={<Navigate to="/auth/login" replace />} />
     </Routes>
   )

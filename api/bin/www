@@ -75,7 +75,9 @@ async function start() {
   // SAVED CONNECTIONS (Settings → Connections): databases, APIs, S3, Shopify,
   // Google Sheets. Sealed with ENCRYPTION_KEY; a flow step or a job names one
   // by id and gets the login only while it runs (workflow.js).
-  require('@xeplr/connections').configure();
+  // Plus GOOGLE DRIVE (api/interviews/googleDrive.js): a folder in a shared
+  // drive, where an interview may keep its recordings (S3 is built in).
+  require('@xeplr/connections').configure({ add: [require('../interviews/googleDrive').type] });
 
   // The screens and their models. A malformed model stops startup here,
   // rather than silently never running. What people attach through a form's

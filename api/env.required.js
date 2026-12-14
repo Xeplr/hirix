@@ -31,6 +31,10 @@ module.exports = [
   // `npm run check-env`, before anything starts at all.
   'AUTH_URL',
 
+  // Where a candidate's video-interview link starts — https://<domain>/interview
+  // (the token is added). Derived from SERVER_NAME on the setup page.
+  'INTERVIEW_LINK_URL',
+
   // This app's own database. NEVER defaulted: a wrong-but-present name boots
   // clean, migrates, serves traffic and reads as EMPTY DATA rather than as an
   // error — the most expensive way for this to go wrong.

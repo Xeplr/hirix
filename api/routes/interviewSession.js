@@ -1,0 +1,141 @@
+// THE CANDIDATE'S SIDE — the private link a candidate opens, with no account.
+//
+// PUBLIC, and listed in app.js's auth.publicPaths: a candidate has never
+// signed in, so there is no token of ours to send. The link's own token
+// (48 random hex characters, made by prepareCandidate) is the only key, and
+// it opens one candidate's interview and nothing else. Not in the permission
+// catalog for the same reason /health is not: no role is involved.
+//
+//   GET  /api/interview-session/:token          the session: who, the questions, the screen
+//   POST /api/interview-session/:token/start    { mimeType } — the link is used up (one attempt)
+//   PUT  /api/interview-session/:token/chunk?seq=N   the video, one piece (raw bytes), in order
+//   POST /api/interview-session/:token/event    { kind, at, detail? } — the timeline
+//   POST /api/interview-session/:token/finish   { chunks, durationMs, endedBy } — then sent to storage
+//
+// A refusal the recorder must not retry (the link expired, already used, the
+// interview closed) carries `fatal: true`; ui/src/pages/InterviewSession.jsx
+// stops on it.
+
+var express = require('express');
+var factory = require('@xeplr/factory');
+var interviews = require('../interviews');
+
+var router = express.Router();
+
+var WORDS = {
+  closed: 'This interview is closed. Contact the person who sent you the link.',
+  done: 'This interview has already been completed. Thank you!',
+  started: 'This interview was already started, and each link allows one attempt. Contact the person who sent you the link for a new one.',
+  expired: 'This interview link has expired. Contact the person who sent you the link for a new one.'
+};
+
+function fail(res, err) {
+  var status = err.status || 500;
+  if (status >= 500) console.error('[interview-session]', err.stack || err.message);
+  res.status(status).json({ error: status >= 500 ? 'Something went wrong on our side. Try again in a moment.' : err.message, code: err.code, fatal: Boolean(err.fatal) });
+}
+
+function refused(state) {
+  var err = interviews.httpError(state === 'expired' ? 410 : 409, WORDS[state], 'LINK_' + state.toUpperCase());
+  err.fatal = true;
+  return err;
+}
+
+/** The candidate and interview behind a token — or a refusal said in words a candidate can act on. */
+async function load(req) {
+  var candidate = await interviews.candidateByToken(req.params.token);
+  if (!candidate) { var e = interviews.httpError(404, 'This interview link is not valid. Check that you copied all of it.', 'LINK_UNKNOWN'); e.fatal = true; throw e; }
+  var interview = await interviews.interviewById(candidate.interviewId);
+  return { candidate: candidate, interview: interview, state: interviews.linkState(candidate, interview) };
+}
+
+/** The recorder screen as published (Configure UI can restyle it), with this interview's own words and rule. */
+async function sessionScreen(interview) {
+  var published = await factory.stores().screens.published('interview_session');
+  var doc = published ? published.document : require('../screens/interview_session/interview-session.screen.json');
+  return Object.assign({}, doc, {
+    nodes: doc.nodes.map(function(n) {
+      if (n.type !== 'recorder') return n;
+      var props = Object.assign({}, n.props);
+      if (interview.intro) props.intro = interview.intro;
+      if (interview.onLeave === 'end' || interview.onLeave === 'log') props.onLeave = interview.onLeave;
+      props.title = interview.name || props.title;
+      return Object.assign({}, n, { props: props });
+    })
+  });
+}
+
+router.get('/:token', async function(req, res) {
+  try {
+    var s = await load(req);
+    if (s.state !== 'open') throw refused(s.state);
+    var questions = await interviews.questionsOf(s.interview.id);
+    if (!questions.length) { var e = interviews.httpError(409, 'This interview has no questions yet. Contact the person who sent you the link.', 'NO_QUESTIONS'); e.fatal = true; throw e; }
+    res.json({
+      who: s.candidate.name,
+      interview: s.interview.name,
+      questions: questions,
+      expiresAt: s.candidate.expiresAt,
+      screen: await sessionScreen(s.interview)
+    });
+  } catch (err) { fail(res, err); }
+});
+
+router.post('/:token/start', async function(req, res) {
+  try {
+    var s = await load(req);
+    if (s.state !== 'open') throw refused(s.state);
+    await interviews.start(s.candidate, { mimeType: req.body && req.body.mimeType, userAgent: req.get('user-agent') });
+    res.json({ ok: true });
+  } catch (err) {
+    if (err.code === 'ALREADY_STARTED') err.fatal = true;
+    fail(res, err);
+  }
+});
+
+router.put('/:token/chunk', express.raw({ type: function() { return true; }, limit: interviews.MAX_PIECE }), async function(req, res) {
+  try {
+    var s = await load(req);
+    if (s.candidate.status !== 'started') throw refused(s.state === 'open' ? 'closed' : s.state);
+    var out = await interviews.writePiece(s.candidate, Number(req.query.seq), req.body);
+    res.json(out);
+  } catch (err) {
+    // Out of order or a second tab: this page cannot fix that by trying again.
+    if (err.code === 'CONCURRENT' || err.code === 'NOT_RECORDING') err.fatal = true;
+    fail(res, err);
+  }
+});
+
+router.post('/:token/event', async function(req, res) {
+  try {
+    var s = await load(req);
+    // Logged while recording, and the last few as it ends.
+    if (s.candidate.status === 'invited') throw interviews.httpError(409, 'Not started yet.', 'NOT_STARTED');
+    if (s.state === 'closed') throw refused('closed');
+    if (await interviews.eventCount(s.candidate.id) >= interviews.MAX_EVENTS) return res.json({ ok: true, dropped: true });
+    var b = req.body || {};
+    var kind = String(b.kind || '');
+    if (!/^[a-z][a-z-]{1,39}$/.test(kind)) throw interviews.httpError(400, 'kind must be a recorder event, e.g. "left-page".', 'BAD_KIND');
+    var detail = b.detail && typeof b.detail === 'object' ? b.detail : null;
+    if (detail && JSON.stringify(detail).length > 2000) detail = { truncated: true };
+    await interviews.addEvent(s.candidate.id, kind, b.at, detail);
+    res.json({ ok: true });
+  } catch (err) { fail(res, err); }
+});
+
+router.post('/:token/finish', async function(req, res) {
+  try {
+    var s = await load(req);
+    var b = req.body || {};
+    await interviews.finish(s.candidate, { chunks: b.chunks, durationMs: b.durationMs, endedBy: b.endedBy });
+    res.json({ ok: true });
+    // After the answer: the candidate is done; sending to S3 / Drive is the
+    // server's, however long it takes. Its outcome is on the candidate's page.
+    setImmediate(function() { interviews.sendRecording(s.candidate.id).catch(function() {}); });
+  } catch (err) {
+    if (err.code === 'NOT_RECORDING') err.fatal = true;
+    fail(res, err);
+  }
+});
+
+module.exports = router;

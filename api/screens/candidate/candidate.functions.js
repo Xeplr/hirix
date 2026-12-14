@@ -1,0 +1,223 @@
+// Functions for candidate records — the code the "candidate_edit" screen runs:
+// its beforeSave (candidate-edit.screen.json → "events"), its details panel
+// (detailsFrom), its timeline (entriesFrom) and its buttons (action).
+// Loaded by functions/index.js. The interview link itself, the recording and
+// sending it to storage are api/interviews.
+
+var { register } = require('@xeplr/actions');
+var interviews = require('../../interviews');
+
+// Written by the server only — the recorder, the storage, these functions.
+// The form loads them (hidden) and sends them back; a save never changes them.
+var SERVER_FIELDS = ['status', 'storageStatus', 'token', 'expiresAt', 'startedAt', 'finishedAt', 'endedBy', 'durationSeconds',
+  'flags', 'mimeType', 'chunks', 'bytes', 'recordingPath', 'storedAt', 'storageError'];
+
+var STATUS = {
+  invited: { text: 'Invited', tone: 'info' },
+  started: { text: 'Recording now', tone: 'accent' },
+  completed: { text: 'Completed', tone: 'success' },
+  ended_early: { text: 'Ended early', tone: 'warning' },
+  expired: { text: 'Link expired', tone: 'muted' }
+};
+var STORAGE = {
+  none: null,
+  pending: { text: 'Waiting to be sent', tone: 'info' },
+  sending: { text: 'Sending to storage…', tone: 'accent' },
+  stored: { text: 'Stored', tone: 'success' },
+  failed: { text: 'Could not be stored', tone: 'danger' }
+};
+var ENDED = {
+  completed: 'answered every question',
+  'left-page': 'left the page',
+  'second-screen': 'a second screen was connected',
+  'camera-lost': 'the camera or microphone stopped',
+  'time-up': 'the time ran out',
+  stopped: 'stopped'
+};
+
+function when(d) {
+  if (!d) return '';
+  var t = new Date(d);
+  if (isNaN(t)) return '';
+  return t.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function clock(ms) {
+  if (ms === null || ms === undefined) return '';
+  var s = Math.round(Number(ms) / 1000);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function size(bytes) {
+  var b = Number(bytes) || 0;
+  return b ? (b / (1024 * 1024)).toFixed(1) + ' MB' : '';
+}
+function statusOf(c) {
+  if (c.status === 'invited' && c.expiresAt && new Date(c.expiresAt).getTime() < Date.now()) return STATUS.expired;
+  return STATUS[c.status] || STATUS.invited;
+}
+
+register({
+  name: 'prepareCandidate',
+  event: 'beforeSave',
+  description: 'A new candidate gets a private interview link valid for the interview\'s days; a save never changes what the recording wrote.',
+  execute: async function(ctx) {
+    var v = Object.assign({}, ctx.values);
+    v.email = String(v.email || '').trim().toLowerCase();
+    var interview = await ctx.knex('interviews').where({ id: v.interviewId, isActive: true }).first();
+    if (!interview) ctx.reject('Pick an interview', { field: 'interviewId' });
+
+    if (ctx.isNew) {
+      if (interview.status !== 'open') ctx.reject('"' + interview.name + '" is closed — open it, or pick another interview', { field: 'interviewId' });
+      SERVER_FIELDS.forEach(function(f) { v[f] = null; });
+      v.token = interviews.newToken();
+      v.status = 'invited';
+      v.storageStatus = 'none';
+      v.flags = 0;
+      v.expiresAt = interviews.addDays(interview.linkDays);
+      return v;
+    }
+
+    var before = ctx.previous || {};
+    SERVER_FIELDS.forEach(function(f) { v[f] = before[f] === undefined ? null : before[f]; });
+    if (before.interviewId && v.interviewId !== before.interviewId && before.status !== 'invited') {
+      ctx.reject('This candidate has already started their interview — add them again for another one', { field: 'interviewId' });
+    }
+    return v;
+  }
+});
+
+register({
+  name: 'candidateInterview',
+  event: 'recordDetails',
+  description: 'The candidate\'s interview link, its status, and where the recording is.',
+  execute: async function(ctx) {
+    var c = ctx.record;
+    if (!c || !c.token) return { sections: [] };
+    var interview = await interviews.interviewById(c.interviewId);
+    var st = statusOf(c);
+    var storage = STORAGE[c.storageStatus] || null;
+    var badges = [{ text: st.text, tone: st.tone }];
+    if (Number(c.flags) > 0) badges.push({ text: c.flags + (Number(c.flags) === 1 ? ' flag' : ' flags'), tone: 'warning' });
+    if (storage) badges.push(storage);
+
+    var linkRows;
+    var state = interviews.linkState(c, interview);
+    if (state === 'open') {
+      var link = interviews.linkFor(c);
+      linkRows = [
+        { label: 'Send them this link', text: link, href: link },
+        { label: 'Works until', text: when(c.expiresAt) },
+        { label: 'Before they start', text: 'A computer with a camera and microphone, in Google Chrome or Microsoft Edge, with one screen connected.' }
+      ];
+    } else {
+      linkRows = [
+        { label: 'The link', text: state === 'closed' ? 'Closed — the interview is closed' : state === 'expired' ? 'Expired on ' + when(c.expiresAt) : 'Used — one attempt per link', tone: state === 'done' ? undefined : 'muted' },
+        { label: 'Started', text: when(c.startedAt) },
+        { label: 'Finished', text: when(c.finishedAt) }
+      ];
+    }
+
+    var where = interviews.storedWhere(c);
+    var recordingRows = [
+      { label: 'Length', text: c.durationSeconds ? clock(Number(c.durationSeconds) * 1000) : '' },
+      { label: 'Ended because', text: c.endedBy ? ENDED[c.endedBy] || c.endedBy : '' },
+      { label: 'Size', text: size(c.bytes) },
+      { label: 'Stored at', text: where ? where.text : '', href: where && where.href ? where.href : undefined },
+      { label: 'Why it could not be stored', text: c.storageStatus === 'failed' ? c.storageError || '' : '', tone: 'danger' }
+    ];
+
+    return { sections: [
+      { kind: 'header', title: c.name, sub: interview ? interview.name : '', badges: badges },
+      { title: 'Interview link', rows: linkRows },
+      { title: 'Recording', rows: recordingRows }
+    ] };
+  }
+});
+
+var EVENT_WORDS = {
+  'session-start': function() { return 'Started the interview'; },
+  question: function(d, q) { return 'Question ' + ((d && d.index) + 1) + (q ? ': “' + q + '”' : ''); },
+  answering: function(d) { return d && d.skipped ? 'Started answering (before the thinking time ran out)' : 'Started answering'; },
+  'left-page': function() { return '⚠ Left the interview page (another tab or window)'; },
+  returned: function() { return 'Came back to the interview page'; },
+  'left-full-screen': function() { return '⚠ Left full screen'; },
+  'back-full-screen': function() { return 'Back in full screen'; },
+  'second-screen': function() { return '⚠ A second screen was connected — the interview ended'; },
+  'camera-lost': function() { return '⚠ The camera or microphone stopped — the interview ended'; },
+  'time-up': function() { return 'The time ran out — the interview ended'; },
+  'pieces-missing': function(d) { return '⚠ Parts of the video did not arrive (' + (d && d.received) + ' of ' + (d && d.sent) + ')'; },
+  'session-end': function(d) { return d && d.endedBy && d.endedBy !== 'completed' ? 'Ended early: ' + (ENDED[d.endedBy] || d.endedBy) : 'Finished — answered every question'; },
+  stored: function(d) { return 'Recording stored — ' + (d && d.where); },
+  'store-failed': function(d) { return 'Could not store the recording: ' + (d && d.reason); },
+  'new-link': function(d) { return 'New link issued' + (d && d.by ? ' by ' + d.by : '') + (d && d.note ? ': ' + d.note : ''); },
+  'send-again': function(d) { return 'Sending the recording again' + (d && d.by ? ' (' + d.by + ')' : ''); }
+};
+// Logged by the recorder too, already said by the server's own entry.
+var QUIET = ['started', 'ended'];
+
+register({
+  name: 'candidateTimeline',
+  event: 'feedEntries',
+  description: 'Everything that happened in the candidate\'s interview, newest first, each with where it is in the video.',
+  execute: async function(ctx) {
+    var c = ctx.record;
+    if (!c) return [];
+    var rows = await interviews.eventsOf(c.id);
+    var questions = {};
+    (await interviews.questionsOf(c.interviewId)).forEach(function(q) { questions[q.id] = q.text; });
+    return rows.filter(function(e) { return QUIET.indexOf(e.kind) === -1; }).map(function(e) {
+      var d = typeof e.detail === 'string' ? JSON.parse(e.detail) : e.detail;
+      var say = EVENT_WORDS[e.kind];
+      var q = d && d.id ? questions[d.id] : null;
+      return {
+        id: e.id,
+        kind: 'event',
+        text: say ? say(d, q && q.length > 120 ? q.slice(0, 117) + '…' : q) : e.kind,
+        at: when(e.recordCreatedDate),
+        sub: e.atMs !== null && e.atMs !== undefined && e.kind !== 'stored' && e.kind !== 'store-failed' ? clock(e.atMs) + ' into the video' : undefined
+      };
+    });
+  }
+});
+
+register({
+  name: 'candidateAction',
+  event: 'button',
+  description: 'Sends a recording that could not be stored again, or gives the candidate a new link for another attempt.',
+  inputSchema: [
+    { name: 'do', type: 'string', required: true, options: [
+      { value: 'retry_upload', label: 'Send the recording again' },
+      { value: 'new_link', label: 'New link — another attempt' }
+    ] },
+    { name: 'note', type: 'string' }
+  ],
+  execute: async function(o) {
+    var input = o.input;
+    var system = o.system;
+    var c = await interviews.candidateById(system.id);
+    if (!c) system.reject('This candidate no longer exists');
+    var by = system.user && (system.user.name || system.user.email) || '';
+
+    if (input.do === 'retry_upload') {
+      if (c.storageStatus !== 'failed') system.reject('The recording is not waiting to be sent again');
+      await system.knex('candidates').where({ id: c.id, storageStatus: 'failed' }).update({ storageStatus: 'pending' });
+      await interviews.addEvent(c.id, 'send-again', null, { by: by });
+      setImmediate(function() { interviews.sendRecording(c.id).catch(function() {}); });
+      return { message: 'Sending the recording again — this page shows when it is stored.' };
+    }
+
+    if (input.do === 'new_link') {
+      if (c.status === 'started') system.reject('They are recording right now — wait until they finish');
+      if (c.storageStatus === 'pending' || c.storageStatus === 'sending') system.reject('Their recording is still being sent — wait until it is stored');
+      var interview = await interviews.interviewById(c.interviewId);
+      if (!interview || interview.status !== 'open') system.reject('The interview is closed — open it first');
+      await system.knex('candidates').where({ id: c.id }).update({
+        token: interviews.newToken(), status: 'invited', expiresAt: interviews.addDays(interview.linkDays),
+        startedAt: null, finishedAt: null, endedBy: null, durationSeconds: null, flags: 0, chunks: 0, bytes: 0,
+        mimeType: null, recordingPath: null, storageStatus: 'none', storedAt: null, storageError: null, recordModifiedDate: new Date()
+      });
+      await interviews.addEvent(c.id, 'new-link', null, { by: by, note: input.note ? String(input.note).slice(0, 500) : undefined });
+      return { message: 'A new link is ready — copy it from this page and send it to ' + c.name + '.' };
+    }
+    system.reject('Unknown action');
+  }
+});

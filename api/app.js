@@ -39,13 +39,20 @@ function buildApp(extraRoutes, opts) {
     // AUTH_URL. This app names no `middleware` of its own — it takes the
     // framework's gate rather than writing one.
     auth: {
-      // The only exception, and it earns it: a health check has no token to
-      // send. Prefixes, so '/health' also covers '/health/anything'.
-      publicPaths: ['/health']
+      // The exceptions, and each earns it: a health check has no token to
+      // send, and neither does a CANDIDATE opening their interview link — they
+      // have no account; the link's own token is the key, and it opens that
+      // one interview only (routes/interviewSession.js). Prefixes, so
+      // '/health' also covers '/health/anything'.
+      publicPaths: ['/health', '/api/interview-session']
     },
     log: { logDir: process.env.LOG_DIR || './logs' },
     routes: Object.assign({}, extraRoutes || {}, {
       '/': routes,
+
+      // A CANDIDATE'S INTERVIEW — public (see publicPaths above): the
+      // questions, the video arriving in pieces, the timeline, the finish.
+      '/api/interview-session': require('./routes/interviewSession'),
 
       // THE APP'S OWN SETTINGS (settings menu → App settings, Super Admin
       // only): the env file seen and changed after setup; the app restarts

@@ -45,6 +45,10 @@
 // Add files beside this one and require them below as the app grows.
 var { register } = require('@xeplr/actions');
 
+// The video interviews' screens: interviews, candidates (their link, timeline, buttons).
+require('../screens/interview/interview.functions');
+require('../screens/candidate/candidate.functions');
+
 register({
   name: 'tidyTaskTitle',
   event: 'beforeSave',

@@ -1,0 +1,495 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "candidate_edit",
+  "name": "Add / edit candidate",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "nodes": [
+    {
+      "id": "label",
+      "type": "label",
+      "x": 0.04,
+      "y": 0.04,
+      "w": 0.92,
+      "h": 0.07,
+      "z": 1,
+      "props": {
+        "text": "Add / edit candidate",
+        "variant": "heading"
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "x": 0.04,
+      "y": 0.15,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 2,
+      "props": {
+        "label": "Name",
+        "required": true,
+        "validation": {
+          "maxLength": 120
+        },
+        "name": "name"
+      }
+    },
+    {
+      "id": "email",
+      "type": "text",
+      "x": 0.5125,
+      "y": 0.15,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 3,
+      "props": {
+        "label": "Email",
+        "inputType": "email",
+        "placeholder": "name@example.com",
+        "validation": {
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$",
+          "patternMessage": "Enter an email address, like name@example.com"
+        },
+        "preset": "email",
+        "required": true,
+        "name": "email"
+      }
+    },
+    {
+      "id": "phone",
+      "type": "text",
+      "x": 0.04,
+      "y": 0.27,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 4,
+      "props": {
+        "label": "Phone",
+        "inputType": "tel",
+        "placeholder": "+1 555 010 9999",
+        "validation": {
+          "maxLength": 20,
+          "pattern": "^\\+?[0-9][0-9 ().\\-]{5,18}[0-9]$",
+          "patternMessage": "Enter a phone number — digits, spaces, + ( ) and - only"
+        },
+        "preset": "phone",
+        "name": "phone"
+      }
+    },
+    {
+      "id": "interviewId",
+      "type": "dropdown",
+      "x": 0.5125,
+      "y": 0.27,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 5,
+      "props": {
+        "label": "Interview",
+        "placeholder": "Select…",
+        "data": {
+          "source": "table",
+          "table": "interviews"
+        },
+        "name": "interviewId",
+        "required": true
+      }
+    },
+    {
+      "id": "notes",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 0.39,
+      "w": 0.92,
+      "h": 0.18,
+      "z": 6,
+      "props": {
+        "label": "Notes",
+        "validation": {
+          "maxLength": 2000
+        },
+        "name": "notes"
+      }
+    },
+    {
+      "id": "status",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 0.61,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 7,
+      "props": {
+        "label": "Status",
+        "placeholder": "Select…",
+        "data": {
+          "source": "static",
+          "options": [
+            {
+              "id": "invited",
+              "name": "Invited"
+            },
+            {
+              "id": "started",
+              "name": "Recording"
+            },
+            {
+              "id": "completed",
+              "name": "Completed"
+            },
+            {
+              "id": "ended_early",
+              "name": "Ended early"
+            },
+            {
+              "id": "expired",
+              "name": "Link expired"
+            }
+          ]
+        },
+        "hidden": true,
+        "name": "status"
+      }
+    },
+    {
+      "id": "storageStatus",
+      "type": "dropdown",
+      "x": 0.5125,
+      "y": 0.61,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 8,
+      "props": {
+        "label": "Recording",
+        "placeholder": "Select…",
+        "data": {
+          "source": "static",
+          "options": [
+            {
+              "id": "none",
+              "name": "—"
+            },
+            {
+              "id": "pending",
+              "name": "Waiting to send"
+            },
+            {
+              "id": "sending",
+              "name": "Sending"
+            },
+            {
+              "id": "stored",
+              "name": "Stored"
+            },
+            {
+              "id": "failed",
+              "name": "Failed — retry"
+            }
+          ]
+        },
+        "name": "storageStatus",
+        "hidden": true
+      }
+    },
+    {
+      "id": "token",
+      "type": "text",
+      "x": 0.04,
+      "y": 0.73,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 9,
+      "props": {
+        "label": "Token",
+        "hidden": true,
+        "validation": {
+          "maxLength": 64
+        },
+        "name": "token"
+      }
+    },
+    {
+      "id": "expiresAt",
+      "type": "datetime",
+      "x": 0.5125,
+      "y": 0.73,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 10,
+      "props": {
+        "label": "Link expires at",
+        "name": "expiresAt",
+        "hidden": true
+      }
+    },
+    {
+      "id": "startedAt",
+      "type": "datetime",
+      "x": 0.04,
+      "y": 0.85,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 11,
+      "props": {
+        "label": "Started at",
+        "name": "startedAt",
+        "hidden": true
+      }
+    },
+    {
+      "id": "finishedAt",
+      "type": "datetime",
+      "x": 0.5125,
+      "y": 0.85,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 12,
+      "props": {
+        "label": "Finished at",
+        "name": "finishedAt",
+        "hidden": true
+      }
+    },
+    {
+      "id": "endedBy",
+      "type": "text",
+      "x": 0.04,
+      "y": 0.97,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 13,
+      "props": {
+        "label": "Ended by",
+        "name": "endedBy",
+        "hidden": true,
+        "validation": {
+          "maxLength": 30
+        }
+      }
+    },
+    {
+      "id": "durationSeconds",
+      "type": "number",
+      "x": 0.5125,
+      "y": 0.97,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 14,
+      "props": {
+        "label": "Length (seconds)",
+        "name": "durationSeconds",
+        "hidden": true,
+        "validation": {
+          "integer": true,
+          "min": 0
+        }
+      }
+    },
+    {
+      "id": "flags",
+      "type": "number",
+      "x": 0.04,
+      "y": 1.09,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 15,
+      "props": {
+        "label": "Flags",
+        "hidden": true,
+        "validation": {
+          "integer": true,
+          "min": 0
+        },
+        "name": "flags"
+      }
+    },
+    {
+      "id": "mimeType",
+      "type": "text",
+      "x": 0.5125,
+      "y": 1.09,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 16,
+      "props": {
+        "label": "Video format",
+        "name": "mimeType",
+        "hidden": true,
+        "validation": {
+          "maxLength": 80
+        }
+      }
+    },
+    {
+      "id": "chunks",
+      "type": "number",
+      "x": 0.04,
+      "y": 1.21,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 17,
+      "props": {
+        "label": "Pieces",
+        "name": "chunks",
+        "hidden": true,
+        "validation": {
+          "integer": true,
+          "min": 0
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "type": "number",
+      "x": 0.5125,
+      "y": 1.21,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 18,
+      "props": {
+        "label": "Bytes",
+        "hidden": true,
+        "name": "bytes"
+      }
+    },
+    {
+      "id": "recordingPath",
+      "type": "text",
+      "x": 0.04,
+      "y": 1.33,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 19,
+      "props": {
+        "label": "Local copy",
+        "name": "recordingPath",
+        "hidden": true,
+        "validation": {
+          "maxLength": 255
+        }
+      }
+    },
+    {
+      "id": "storedAt",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 1.45,
+      "w": 0.92,
+      "h": 0.18,
+      "z": 20,
+      "props": {
+        "label": "Stored at",
+        "name": "storedAt",
+        "hidden": true,
+        "validation": {
+          "maxLength": 1000
+        }
+      }
+    },
+    {
+      "id": "storageError",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 1.67,
+      "w": 0.92,
+      "h": 0.18,
+      "z": 21,
+      "props": {
+        "label": "Storage error",
+        "name": "storageError",
+        "hidden": true,
+        "validation": {
+          "maxLength": 1000
+        }
+      }
+    },
+    {
+      "id": "interview",
+      "type": "details",
+      "x": 0.04,
+      "y": 0.6,
+      "w": 0.92,
+      "h": 0.3,
+      "z": 22,
+      "props": {
+        "title": "",
+        "columns": 2,
+        "detailsFrom": "candidateInterview",
+        "empty": "Save the candidate to get their interview link."
+      }
+    },
+    {
+      "id": "actions",
+      "type": "buttons",
+      "x": 0.04,
+      "y": 0.93,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 23,
+      "props": {
+        "buttons": [
+          {
+            "id": "sendAgain",
+            "label": "Send the recording again",
+            "action": "candidateAction",
+            "params": {
+              "do": "retry_upload"
+            },
+            "when": [
+              {
+                "field": "storageStatus",
+                "op": "eq",
+                "value": "failed"
+              }
+            ],
+            "variant": "primary"
+          },
+          {
+            "id": "newLink",
+            "label": "New link — another attempt",
+            "action": "candidateAction",
+            "params": {
+              "do": "new_link"
+            },
+            "ask": {
+              "title": "Give this candidate another attempt?",
+              "message": "Their current link stops working. A recording already made is kept where it is stored.",
+              "note": "Why (optional, kept in the timeline)"
+            },
+            "disabledWhen": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "started"
+              }
+            ]
+          }
+        ],
+        "title": ""
+      }
+    },
+    {
+      "id": "timeline",
+      "type": "feed",
+      "x": 0.04,
+      "y": 1.04,
+      "w": 0.92,
+      "h": 0.4,
+      "z": 24,
+      "props": {
+        "title": "Timeline",
+        "order": "newest",
+        "entriesFrom": "candidateTimeline"
+      }
+    }
+  ],
+  "source": "candidates",
+  "layout": "flow",
+  "events": {
+    "beforeSave": "prepareCandidate"
+  }
+}

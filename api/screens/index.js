@@ -27,11 +27,24 @@ module.exports = {
   // point at it, lists last.
   documents: [
     require('./task/task-edit.screen.json'),
-    require('./task/task-list.screen.json')
+    require('./task/task-list.screen.json'),
+    // VIDEO INTERVIEWS. An interview and its questions (a sub-table on the
+    // interview's second step), the candidates invited to one, and the screen
+    // a candidate records on (one recorder control; public, by link).
+    require('./interview/interview-edit.screen.json'),
+    require('./interview/interview-list.screen.json'),
+    require('./interview_question/interview-question-edit.screen.json'),
+    require('./interview_question/interview-question-list.screen.json'),
+    require('./candidate/candidate-edit.screen.json'),
+    require('./candidate/candidate-list.screen.json'),
+    require('./interview_session/interview-session.screen.json')
   ],
 
   // How each table's values are shaped — see task/task.model.js.
   models: [
-    require('./task/task.model')
+    require('./task/task.model'),
+    require('./interview/interview.model'),
+    require('./interview_question/interview-question.model'),
+    require('./candidate/candidate.model')
   ]
 };
