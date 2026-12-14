@@ -51,6 +51,15 @@ require('../screens/candidate/candidate.functions');
 require('../screens/my_interview/my-interview.functions');
 require('../screens/team_member/team-member.functions');
 
+// A xeplr ACTION of this app (not a screen event): uploads to a person's own
+// Google Drive, "Google Drive (sign in with Google)". Shaped like xeplr's
+// built-in drive-upload; the recordings run it with actions.runAction
+// (interviews/index.js), and a flow step can pick it by name.
+// register(require('./drive-personal-upload'));
+// Moved into xeplr: @xeplr/actions builtins.drivePersonalUpload (same name,
+// "drive-personal-upload"), so a flow step can still pick it by name.
+register(require('@xeplr/actions').builtins.drivePersonalUpload);
+
 register({
   name: 'tidyTaskTitle',
   event: 'beforeSave',

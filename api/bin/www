@@ -77,7 +77,13 @@ async function start() {
   // by id and gets the login only while it runs (workflow.js).
   // Plus GOOGLE DRIVE (api/interviews/googleDrive.js): a folder in a shared
   // drive, where an interview may keep its recordings (S3 is built in).
-  require('@xeplr/connections').configure({ add: [require('../interviews/googleDrive').type] });
+  // require('@xeplr/connections').configure({ add: [require('../interviews/googleDrive').type] });
+  // Removed from "Add a connection" at the person's request (2026-12-14), then
+  // brought back the same day ("I want to implement that" — the drive.file way,
+  // videos kept PRIVATE, no "anyone with the link"):
+  // GOOGLE DRIVE SIGNED IN AS A PERSON (api/interviews/googleDrivePersonal.js),
+  // "Sign in with Google" once, recordings go to that person's own Drive.
+  require('@xeplr/connections').configure({ add: [require('../interviews/googleDrive').type, require('../interviews/googleDrivePersonal').type] });
 
   // The screens and their models. A malformed model stops startup here,
   // rather than silently never running. What people attach through a form's

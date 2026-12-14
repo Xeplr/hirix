@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { FactoryScreen, FactoryHooks } from '@xeplr/ui-factory'
 import { factory } from '../api/factory.js'
+import RecordingPlayer from './RecordingPlayer.jsx'
 
 // ── WHAT THE TASK SCREENS DO IN THE BROWSER ──────────────────────────────
 // Every method runs the default (super). Change the ones you need; leave the
@@ -91,13 +92,28 @@ export default function EditCandidate({ record }) {
 
   if (error) return <div className="app-error">Could not load the candidate form — {error}</div>
   if (!screen || (id && id !== 'new' && !rec)) return null
+  // return (
+  //   <FactoryScreen
+  //     document={screen}
+  //     record={rec}
+  //     {...factory.screenProps}
+  //     hooks={candidateHooks}
+  //     onDone={() => navigate('/candidates')}
+  //   />
+  // )
+  // The recording plays above the form, for a candidate that exists
+  // (RecordingPlayer.jsx — the factory has no video control).
+  const candidateId = (rec && rec.id) || (id !== 'new' ? id : null)
   return (
-    <FactoryScreen
-      document={screen}
-      record={rec}
-      {...factory.screenProps}
-      hooks={candidateHooks}
-      onDone={() => navigate('/candidates')}
-    />
+    <>
+      {candidateId ? <RecordingPlayer candidateId={candidateId} /> : null}
+      <FactoryScreen
+        document={screen}
+        record={rec}
+        {...factory.screenProps}
+        hooks={candidateHooks}
+        onDone={() => navigate('/candidates')}
+      />
+    </>
   )
 }

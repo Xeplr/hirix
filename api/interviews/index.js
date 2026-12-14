@@ -287,6 +287,22 @@ async function sendRecording(candidateId) {
       if (sent.status !== 'success') throw new Error((sent.error && sent.error.message) || 'Google Drive refused the upload.');
       var made = sent.output;
       where = { text: 'Google Drive: ' + (made.name || name), href: made.webViewLink || ('https://drive.google.com/file/d/' + made.id + '/view') };
+    } else if (row.connectionType === 'google_drive_personal') {
+      // Google Drive signed in as a person (googleDrivePersonal.js): into the
+      // app's own folder in their My Drive. `gdrive:` + the file id, so the
+      // candidate's page can play it (routes/recordings.js).
+      // var put = await require('./googleDrivePersonal').upload(login, { filePath: candidate.recordingPath, name: slug(interview.name) + ' — ' + name, contentType: contentType });
+      // where = { text: 'Google Drive: ' + (put.name || name), href: put.webViewLink || ('https://drive.google.com/file/d/' + put.id + '/view'), drive: put.id };
+      // Now through @xeplr/actions, like s3-upload / drive-upload above: the
+      // app's own action `drive-personal-upload` (functions/drive-personal-upload.js).
+      // var got = await actions.runAction('drive-personal-upload', { connection: login, filePath: candidate.recordingPath, name: slug(interview.name) + ' — ' + name, contentType: contentType });
+      // Now xeplr's own built-in (@xeplr/actions builtins.drivePersonalUpload),
+      // like s3Upload / driveUpload above. Its default folder is "Uploads", so
+      // the connection's empty folder name keeps meaning "Hirix Recordings".
+      var got = await actions.runAction(actions.builtins.drivePersonalUpload, { connection: Object.assign({}, login, { folderName: String(login.folderName || '').trim() || 'Hirix Recordings' }), filePath: candidate.recordingPath, name: slug(interview.name) + ' — ' + name, contentType: contentType });
+      if (got.status !== 'success') throw new Error((got.error && got.error.message) || 'Google Drive refused the upload.');
+      var put = got.output;
+      where = { text: 'Google Drive: ' + (put.name || name), href: put.webViewLink || ('https://drive.google.com/file/d/' + put.id + '/view'), drive: put.id };
     } else {
       throw new Error('"' + row.label + '" is a ' + row.connectionType + ' connection — recordings go to an S3 bucket or a Google Drive folder.');
     }

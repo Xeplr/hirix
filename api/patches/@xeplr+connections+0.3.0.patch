@@ -1,0 +1,147 @@
+diff --git a/node_modules/@xeplr/connections/index.js b/node_modules/@xeplr/connections/index.js
+index 8fc3fd0..a48c310 100644
+--- a/node_modules/@xeplr/connections/index.js
++++ b/node_modules/@xeplr/connections/index.js
+@@ -66,7 +66,10 @@ module.exports = {
+   remove: store.remove,
+   test: store.test,
+   testUnsaved: store.testUnsaved,
+-  types: { list: store.typesShown, get: types.get, add: types.add },
++  types: { list: store.typesShown, get: types.get, add: types.add,
++    // A built-in that is off by default (e.g. 'google_drive_personal'), to set
++    // up and add: types.builtIn(name).configure({...}), then configure({ add }).
++    builtIn: function(name) { return types.BUILT_IN[name] || null; } },
+   ConnectionInfo: store.ConnectionInfo,
+ 
+   // Where a Slack message can go, across every saved Slack connection: each
+diff --git a/node_modules/@xeplr/connections/lib/types/googleDrivePersonal.js b/node_modules/@xeplr/connections/lib/types/googleDrivePersonal.js
+new file mode 100644
+index 0000000..1398ecc
+--- /dev/null
++++ b/node_modules/@xeplr/connections/lib/types/googleDrivePersonal.js
+@@ -0,0 +1,106 @@
++// GOOGLE DRIVE, SIGNED IN AS A PERSON — files go to a folder in that person's
++// own My Drive. A personal Gmail works; no key file, no shared drive.
++//
++// The other way to Google Drive (@xeplr/actions drive-upload) signs in as a
++// SERVICE ACCOUNT: it needs a JSON key (often blocked by a company's Google
++// policy) and a Workspace SHARED drive (a service account has no storage of
++// its own). This one signs in as the person who pressed "Sign in with Google"
++// once, with scope drive.file — the app sees ONLY the files and folder it
++// made itself, never the rest of the Drive. Files stay private.
++//
++// OFF unless the app asks for it (not in DEFAULT), because the sign-in needs
++// an address of the app's own that Google sends the person back to. The host:
++//   var gdp = require('@xeplr/connections').types.builtIn('google_drive_personal');
++//   gdp.configure({ redirectUri: () => origin + '/api/google-drive-callback',
++//                   defaultFolder: 'Recordings' });
++//   require('@xeplr/connections').configure({ add: [gdp] });
++// and its own route sends the person to actions' drivePersonalUpload.authUrl
++// and saves what exchangeCode gives back (refreshToken, account) with save().
++//
++// Setting it up (the person):
++//   1. Google Cloud → turn on the Google Drive API; OAuth consent screen
++//      (Internal for a Workspace company, or External + Publish);
++//      Credentials → OAuth client ID → Web application, with the redirect
++//      address this connection's form shows.
++//   2. Here: add the connection with the client's ID and secret, then
++//      "Sign in with Google".
++//
++// Saved login: { clientId, clientSecret, folderName, refreshToken, account } —
++// the last two written by the host's sign-in callback, never typed. What
++// @xeplr/actions' drive-personal-upload takes, handed over as it is.
++
++var fields = require('./fields');
++
++var _opts = { redirectUri: function() { return ''; }, defaultFolder: 'Uploads' };
++
++function redirectUri() {
++  try { return String(_opts.redirectUri() || ''); } catch (_) { return ''; }
++}
++function defaultFolder() {
++  return String(_opts.defaultFolder || '').trim() || 'Uploads';
++}
++function folderNameOf(login) {
++  return String((login && login.folderName) || '').trim() || defaultFolder();
++}
++
++/** The upload action, lazily: @xeplr/actions is a peer. */
++function drive() {
++  return require('@xeplr/actions').builtins.drivePersonalUpload;
++}
++
++var type = {
++  name: 'google_drive_personal',
++  label: 'Google Drive (sign in with Google)',
++  description: 'Save recordings in your own Google Drive — a personal Gmail works. Paste an OAuth client\'s ID and secret, save, then press "Sign in with Google" on this page.',
++
++  // Drawn when the form opens (the redirect address and default folder are
++  // the host's, set with configure()).
++  get fields() {
++    return [
++      { name: 'clientId', label: 'OAuth client ID', required: true, placeholder: '….apps.googleusercontent.com',
++        help: 'Google Cloud → APIs & Services → Credentials → Create credentials → OAuth client ID → Web application. Add this redirect address to it: ' + redirectUri() },
++      { name: 'clientSecret', label: 'OAuth client secret', kind: 'secret', required: true,
++        help: 'Shown next to the client ID in Google Cloud.' },
++      { name: 'folderName', label: 'Folder name', placeholder: defaultFolder(),
++        help: 'The app makes this folder in your My Drive and saves every recording there. Empty means "' + defaultFolder() + '".' },
++      { name: 'refreshToken', label: 'Google sign-in', kind: 'secret',
++        help: 'Filled in by "Sign in with Google" on this page — leave it empty.' },
++      { name: 'account', label: 'Signed in as',
++        help: 'Filled in by "Sign in with Google" — leave it empty.' }
++    ];
++  },
++
++  check: function(login) {
++    login.clientId = String(login.clientId || '').trim();
++    if (!/\.apps\.googleusercontent\.com$/.test(login.clientId)) throw fields.refuse('That is not an OAuth client ID — it ends in .apps.googleusercontent.com.', 'CLIENT_INVALID');
++    login.folderName = String(login.folderName || '').trim();
++    return login;
++  },
++
++  summary: function(login) {
++    return (login.refreshToken ? 'Signed in as ' + (login.account || 'a Google account') : 'Not signed in yet') + ' · folder "' + folderNameOf(login) + '"';
++  },
++  hint: function(login) { return login.refreshToken ? '' : 'Press "Sign in with Google" for this connection.'; },
++
++  // The folder name always set, so the action writes where the form says.
++  toConnection: function(login) { return Object.assign({}, login, { folderName: folderNameOf(login) }); },
++
++  // Signs in, then finds (or makes) the folder: says where files will go.
++  test: async function(login) {
++    if (!login || !login.refreshToken) throw fields.refuse('Not signed in yet — press "Sign in with Google" on the Connections page.', 'NOT_SIGNED_IN');
++    await drive().checkFolder(Object.assign({}, login, { folderName: folderNameOf(login) }));
++    return 'Signed in as ' + (login.account || 'your Google account') + ' — recordings go to "' + folderNameOf(login) + '" in My Drive.';
++  },
++
++  /** The host's part: where Google sends the person back, and the folder used when none is named. */
++  configure: function(opts) {
++    var o = opts || {};
++    if (o.redirectUri !== undefined) _opts.redirectUri = typeof o.redirectUri === 'function' ? o.redirectUri : function() { return o.redirectUri; };
++    if (o.defaultFolder !== undefined) _opts.defaultFolder = o.defaultFolder;
++    return type;
++  },
++  redirectUri: redirectUri,
++  folderNameOf: folderNameOf
++};
++
++module.exports = type;
+diff --git a/node_modules/@xeplr/connections/lib/types/index.js b/node_modules/@xeplr/connections/lib/types/index.js
+index e743547..d4f0247 100644
+--- a/node_modules/@xeplr/connections/lib/types/index.js
++++ b/node_modules/@xeplr/connections/lib/types/index.js
+@@ -15,10 +15,13 @@ var BUILT_IN = {
+   shopify: require('./shopify'),
+   google_sheets: require('./googleSheets'),
+   slack: require('./slack'),
+-  directory: require('./directory')
++  directory: require('./directory'),
++  google_drive_personal: require('./googleDrivePersonal')
+ };
+ 
+ // directory and slack are off unless asked for: see directory.js, slack.js.
++// google_drive_personal too: it needs the app's own sign-in address (see
++// googleDrivePersonal.js).
+ var DEFAULT = ['database', 'api', 's3', 'shopify', 'google_sheets'];
+ 
+ var _all = Object.assign({}, BUILT_IN);

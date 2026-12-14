@@ -411,8 +411,91 @@ a.app-btn { display: inline-block; text-decoration: none; line-height: normal; }
   color: var(--xeplr-text-primary);
 }
 
+/* The candidate's recording, above their form (pages/RecordingPlayer.jsx):
+   the same 800px column as the form, theme colours only. */
+.app-recording {
+  max-width: 800px;
+  margin: 0 auto 20px;
+  box-sizing: border-box;
+  padding: 20px 24px 22px;
+  border: 1px solid var(--xeplr-border-primary);
+  border-radius: 12px;
+  background: var(--xeplr-bg-primary);
+  color: var(--xeplr-text-primary);
+}
+.app-recording-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.app-recording-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.app-recording-length { font-size: 13px; color: var(--xeplr-text-muted); font-variant-numeric: tabular-nums; }
+.app-recording-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: #000; /* a video's letterbox is black in every theme */
+}
+.app-recording-note { margin: 0; font-size: 14px; color: var(--xeplr-text-muted); line-height: 1.5; }
+.app-recording-note a { color: var(--xeplr-accent); }
+.app-recording-moments { margin-top: 16px; }
+.app-recording-label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--xeplr-text-muted); }
+.app-recording-moments ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.app-recording-moment {
+  display: flex; align-items: baseline; gap: 12px;
+  width: 100%; box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid var(--xeplr-border-primary);
+  border-radius: 8px;
+  background: var(--xeplr-bg-secondary);
+  color: var(--xeplr-text-primary);
+  font: inherit; font-size: 14px; text-align: left;
+  cursor: pointer;
+}
+.app-recording-moment:hover { border-color: var(--xeplr-accent); }
+.app-recording-moment:focus-visible { outline: 2px solid var(--xeplr-border-focus); outline-offset: 1px; }
+.app-recording-time { flex: none; min-width: 42px; font-weight: 600; color: var(--xeplr-accent); font-variant-numeric: tabular-nums; }
+.app-recording-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-recording-text { color: var(--xeplr-text-muted); }
+
+/* "Sign in with Google" for Google Drive connections, above the Connections
+   list (pages/GoogleDriveSignIn.jsx). Theme colours only. */
+.app-gdrive {
+  box-sizing: border-box;
+  margin: 0 0 20px;
+  padding: 18px 22px;
+  border: 1px solid var(--xeplr-border-primary);
+  border-radius: 12px;
+  background: var(--xeplr-bg-primary);
+  color: var(--xeplr-text-primary);
+}
+.app-gdrive-head h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+.app-gdrive-head p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--xeplr-text-muted); }
+.app-gdrive-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.app-gdrive-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--xeplr-border-primary);
+  border-radius: 10px;
+  background: var(--xeplr-bg-secondary);
+}
+.app-gdrive-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.app-gdrive-name { font-weight: 600; font-size: 15px; }
+.app-gdrive-state { font-size: 13px; color: var(--xeplr-text-muted); overflow-wrap: anywhere; }
+.app-gdrive-state--ok { color: var(--xeplr-success); }
+.app-gdrive-btn { flex: none; }
+.app-gdrive-msg { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.45; }
+.app-gdrive-msg--ok { background: var(--xeplr-success-bg); border: 1px solid var(--xeplr-success-border); color: var(--xeplr-success); }
+.app-gdrive-msg--bad { background: var(--xeplr-bg-secondary); border: 1px solid var(--xeplr-warning); color: var(--xeplr-text-primary); }
+.app-gdrive-note { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--xeplr-text-muted); overflow-wrap: anywhere; }
+.app-gdrive-note code { font-size: 12.5px; padding: 1px 5px; border-radius: 4px; background: var(--xeplr-bg-secondary); border: 1px solid var(--xeplr-border-primary); color: var(--xeplr-text-primary); }
+
 @media (max-width: 640px) {
   .app { padding-left: 0; padding-top: var(--xeplr-nav-bar-height, 52px); }
+  .app-gdrive { padding: 14px 12px; }
+  .app-gdrive-row { flex-direction: column; align-items: stretch; }
+  .app-gdrive-btn { width: 100%; }
+  .app-recording { padding: 14px 12px 16px; border-radius: 10px; margin-bottom: 14px; }
+  .app-recording-head h2 { font-size: 16px; }
+  .app-recording-moment { min-height: 44px; align-items: center; }
+  .app-recording-what { white-space: normal; }
   .main { padding: 16px 12px; }
   .app-interview { padding: 16px 12px; }
   .app-page h1 { font-size: 22px; }
