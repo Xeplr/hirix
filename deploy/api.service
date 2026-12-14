@@ -1,0 +1,36 @@
+# hirix — the api service, as <instance>-api (hirix-api, or e.g.
+# hirix-dev-api for a second copy on the same server).
+#
+# Rendered by install.sh — the @@…@@ names are filled in with the release's
+# folder, the user and the instance — and put in place by activate.sh. Not
+# using activate.sh? Fill them in by hand, copy to
+# /etc/systemd/system/hirix-api.service, then:
+#   systemctl daemon-reload && systemctl enable --now hirix-api
+#
+# Restart=always IS PART OF HOW SETTINGS WORK. The setup page and the App
+# settings page write api/production.env and exit with code 75; this unit
+# starts the service again into the new settings (RestartSec, then the boot —
+# the App settings page tells people about 20 seconds).
+[Unit]
+Description=@@INSTANCE@@: the API (and, until it is set up, the setup page)
+After=network-online.target postgresql.service redis-server.service @@INSTANCE@@-auth.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@@USER@@
+WorkingDirectory=@@BUNDLE_DIR@@/api
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env node bin/www
+Restart=always
+RestartSec=5
+# Migrations run at startup, and a cold database on a fresh machine can take
+# longer than systemd's 90s default.
+TimeoutStartSec=600
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=@@INSTANCE@@-api
+
+[Install]
+WantedBy=multi-user.target
