@@ -411,6 +411,9 @@ a.app-btn { display: inline-block; text-decoration: none; line-height: normal; }
   color: var(--xeplr-text-primary);
 }
 
+/* The details form before the video: one readable column, centred. */
+.app-interview-details { max-width: 860px; margin: 0 auto; }
+
 /* The candidate's recording, above their form (pages/RecordingPlayer.jsx):
    the same 800px column as the form, theme colours only. */
 .app-recording {

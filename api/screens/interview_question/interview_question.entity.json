@@ -35,30 +35,42 @@
       "name": "thinkSeconds",
       "type": "number",
       "default": 30,
-      "required": true,
+      "required": false,
       "validation": {
         "min": 0,
         "max": 600,
         "integer": true
-      }
+      },
+      "hidden": true
     },
     {
       "label": "Time to answer (seconds)",
       "name": "answerSeconds",
       "type": "number",
       "default": 120,
-      "required": true,
+      "required": false,
       "validation": {
         "min": 10,
         "max": 1800,
         "integer": true
-      }
+      },
+      "hidden": true
+    },
+    {
+      "label": "Seconds for this question",
+      "name": "seconds",
+      "type": "number",
+      "validation": {
+        "min": 10,
+        "max": 600,
+        "integer": true
+      },
+      "placeholder": "Empty: the interview's"
     }
   ],
   "listColumns": [
     "position",
     "question",
-    "thinkSeconds",
-    "answerSeconds"
+    "seconds"
   ]
 }

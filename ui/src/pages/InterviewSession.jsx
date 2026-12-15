@@ -17,11 +17,36 @@
 //
 // A refusal the candidate cannot fix by trying again (link used, expired,
 // interview closed) comes back with `fatal`, and the recorder stops retrying.
+//
+// BEFORE THE VIDEO: THE CANDIDATE'S DETAILS, when the interview asks for them
+// and this person has not sent them yet (the session's `details`; null =
+// straight to the video). The form is xeplr's own "candidate_profile_edit"
+// screen as published, filled in with their name and email ({params.x}),
+// saved by @xeplr/factory's own routes for this link at
+// /api/interview-form/<token> (api/routes/candidateForm.js) — the token in
+// that address is the key, so plain fetch is enough. Moving on after Save is
+// the form's front-end hook (save → super, then the video).
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { FactoryScreen } from '@xeplr/ui-factory'
+import { FactoryScreen, FactoryHooks, createFactoryApi } from '@xeplr/ui-factory'
 
 const BASE = '/api/interview-session/'
+const FORM_BASE = '/api/interview-form/'
+
+/** The details form's hooks: every method runs the default; after Save, the video. */
+class DetailsHooks extends FactoryHooks {
+  constructor(onSaved) {
+    super()
+    this.onSaved = onSaved
+  }
+
+  save(values, ctx) {
+    return Promise.resolve(super.save(values, ctx)).then((saved) => {
+      this.onSaved()
+      return saved
+    })
+  }
+}
 
 /** One call; a refusal becomes an Error carrying the server's words and `fatal`. */
 async function call(url, init) {
@@ -63,6 +88,14 @@ export default function InterviewSession() {
     finish: (summary) => call(path + '/finish', json(summary))
   }, [session, path])
 
+  // xeplr's form API for this link, and the details form's hooks.
+  const [detailsSent, setDetailsSent] = useState(false)
+  const detailsApi = useMemo(() => createFactoryApi({
+    fetch: (url, init) => window.fetch(url, init),
+    base: FORM_BASE + encodeURIComponent(token || '')
+  }), [token])
+  const detailsHooks = useMemo(() => new DetailsHooks(() => setDetailsSent(true)), [])
+
   if (error) {
     return (
       <div className="app-page app-interview">
@@ -71,9 +104,12 @@ export default function InterviewSession() {
     )
   }
   if (!session) return null
+  const details = session.details && !detailsSent ? session.details : null
   return (
     <div className="app-page app-interview">
-      <FactoryScreen document={session.screen} recording={recording} />
+      {details
+        ? <div className="app-interview-details"><FactoryScreen document={details.screen} params={details.params} {...detailsApi.screenProps} hooks={detailsHooks} /></div>
+        : <FactoryScreen document={session.screen} recording={recording} />}
     </div>
   )
 }

@@ -6,7 +6,7 @@
 // it opens one candidate's interview and nothing else. Not in the permission
 // catalog for the same reason /health is not: no role is involved.
 //
-//   GET  /api/interview-session/:token          the session: who, the questions, the screen
+//   GET  /api/interview-session/:token          the session: who, the questions, the screen, and the details form first (or null)
 //   POST /api/interview-session/:token/start    { mimeType } — the link is used up (one attempt)
 //   PUT  /api/interview-session/:token/chunk?seq=N   the video, one piece (raw bytes), in order
 //   POST /api/interview-session/:token/event    { kind, at, detail? } — the timeline
@@ -78,6 +78,25 @@ async function sessionScreen(interview) {
   });
 }
 
+/**
+ * BEFORE THE VIDEO: THE CANDIDATE'S DETAILS — xeplr's "candidate_profile_edit"
+ * screen as published, when the interview asks for them ("Ask for the
+ * candidate's details first", on unless switched off) and this PERSON has not
+ * sent them yet (once per candidate: a later round goes straight to the
+ * video). Saved through routes/candidateForm.js. null = straight to the video.
+ */
+async function detailsFor(session, interview) {
+  if (interview.askDetails === false) return null;
+  var sent = await factory.table('candidate_profiles').where({ candidateId: session.candidateId }).first('id');
+  if (sent) return null;
+  var published = await factory.stores().screens.published('candidate_profile_edit');
+  return {
+    screen: published ? published.document : require('../screens/candidate_profile/candidate-profile-edit.screen.json'),
+    // What the form is filled in with ({params.name}, {params.email}).
+    params: { name: session.name || '', email: session.email || '' }
+  };
+}
+
 router.get('/:token', async function(req, res) {
   try {
     var s = await load(req);
@@ -90,7 +109,8 @@ router.get('/:token', async function(req, res) {
       interview: s.interview.name,
       questions: questions,
       expiresAt: s.candidate.expiresAt,
-      screen: await sessionScreen(s.interview)
+      screen: await sessionScreen(s.interview),
+      details: await detailsFor(s.candidate, s.interview)
     });
   } catch (err) { fail(res, err); }
 });

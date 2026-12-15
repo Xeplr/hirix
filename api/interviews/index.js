@@ -225,16 +225,31 @@ async function interviewById(id) {
 // own questions come the candidate's extra questions — the rollout's "Extra
 // questions", one per line, kept on the candidate (additionalQuestions) —
 // with the timing of the interview's last question.
+// ONE TIMER PER QUESTION (2026-12-15, the person's call): no time to think
+// first. Each question has its own "Seconds for this question", else the
+// interview's "Seconds per question" (50 when an interview from before has
+// none); when it runs out the recorder moves to the next question by itself.
+// The old think / answer columns stay in the table, unused.
+var SECONDS_PER_QUESTION = 50;
+
+function secondsOf(v, fallback) {
+  var n = Math.round(Number(v));
+  return Number.isFinite(n) && v !== null && v !== '' && n >= 10 ? Math.min(n, 600) : fallback;
+}
+
 async function questionsOf(interviewId, candidate) {
   var k = await knex();
+  var interview = await scoped(k('interviews')).where({ id: interviewId }).first('secondsPerQuestion');
+  var each = secondsOf(interview && interview.secondsPerQuestion, SECONDS_PER_QUESTION);
   var rows = await scoped(k('interview_questions')).where({ interviewId: interviewId, isActive: true }).orderBy([{ column: 'position' }, { column: 'recordCreatedDate' }]);
   var list = rows.map(function(q) {
-    return { id: q.id, text: q.question, thinkSeconds: Number(q.thinkSeconds), answerSeconds: Number(q.answerSeconds) };
+    return { id: q.id, text: q.question, thinkSeconds: 0, answerSeconds: secondsOf(q.seconds, each) };
   });
+  // After the interview's own questions, the candidate's extra ones (the
+  // rollout's "Extra questions", one per line), on the interview's time.
   var extra = candidate && candidate.additionalQuestions ? String(candidate.additionalQuestions).split(/\r?\n/).map(function(t) { return t.trim(); }).filter(Boolean) : [];
-  var last = list[list.length - 1] || { thinkSeconds: 30, answerSeconds: 120 };
   extra.forEach(function(text, i) {
-    list.push({ id: 'extra-' + (i + 1), text: text, thinkSeconds: last.thinkSeconds, answerSeconds: last.answerSeconds });
+    list.push({ id: 'extra-' + (i + 1), text: text, thinkSeconds: 0, answerSeconds: each });
   });
   return list;
 }
