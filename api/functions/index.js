@@ -52,6 +52,7 @@ require('../screens/interview_rollout/interview-rollout.functions');
 require('../screens/interview_invite/interview-invite.functions');
 require('../screens/my_interview/my-interview.functions');
 require('../screens/team_member/team-member.functions');
+require('../screens/email_template/email-template.functions');
 
 // A xeplr ACTION of this app (not a screen event): uploads to a person's own
 // Google Drive, "Google Drive (sign in with Google)". Shaped like xeplr's

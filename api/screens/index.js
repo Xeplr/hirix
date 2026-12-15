@@ -55,7 +55,10 @@ module.exports = {
     require('./team_member/team-member-edit.screen.json'),
     require('./team_member/team-member-list.screen.json'),
     // A signed-in candidate's own invitations, across companies (Candidate role).
-    require('./my_interview/my-interview-list.screen.json')
+    require('./my_interview/my-interview-list.screen.json'),
+    // The emails this app sends (no table: rows from emailTemplateRows); a row
+    // opens the email designer (ui/src/pages/EmailTemplate.jsx).
+    require('./email_template/email-template-list.screen.json')
   ],
 
   // How each table's values are shaped — see task/task.model.js.

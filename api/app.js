@@ -104,6 +104,11 @@ function buildApp(extraRoutes, opts) {
         router: [memberGate, require('@xeplr/connections').router({ requireApi: require('@xeplr/base-apis').requireApi })],
         catalog: require('@xeplr/connections').catalog
       },
+      // EMAIL TEMPLATES (Email templates page and its designer): @xeplr/email's
+      // routes, each with its own permission, always one company's
+      // (routes/emailTemplates.js).
+      '/api/email': require('./routes/emailTemplates')(memberGate),
+
       // The companies the picker lists and adds to.
       '/api/tenants': tenants.router,
 

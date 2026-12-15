@@ -159,6 +159,15 @@ Taking an interview needs no account: the link (`INTERVIEW_LINK_URL/<token>`) wo
 
 The candidate page shows *stored*, or the error and a retry.
 
+## Email templates
+
+What the emails say is designed in the **email designer**, not in code: **Email templates** (Hiring, in the side rail) lists the emails this app sends — today the **Interview invitation** an Interview rollout sends each candidate — and a row opens the designer on it. The values it can use are offered as you type `{{`: the candidate's name, your company's name, their own link, the day it stops working, and the rollout's message.
+
+- **Every company starts from the same invitation** (`api/migrations-email/`). The first time a company saves it, it gets **its own copy**; every other company keeps the default. Nobody changes the default from the app — it ships with the app.
+- **Who may edit:** CompanyAdmin and Recruiter (and Super Admin, inside a company). A Candidate never sees it.
+- **Where it is kept:** `@xeplr/email`'s template store, a database of its own (`EMAIL_DB_NAME`, `hirix_email`), created and migrated when the API starts.
+- **Sent** through the install's mail server (App settings → Email), as before.
+
 ## Flows
 
 Your forms, one after another. Design one in **Configure UI → Flows**: pick the screens, and for each one say what runs around its records (its **events**) and where the journey goes once it is saved — a screen, a **function that decides**, or the end. Publish it, and people start it from **Flows** in the side rail (or at `/journey/<key>`). The run id joins the address once it starts, so a journey can be reloaded, left, or handed to someone else and opened on the step it is on.
