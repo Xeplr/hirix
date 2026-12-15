@@ -152,6 +152,8 @@ var EVENT_WORDS = {
   'time-up': function() { return 'The time ran out — the interview ended'; },
   'pieces-missing': function(d) { return '⚠ Parts of the video did not arrive (' + (d && d.received) + ' of ' + (d && d.sent) + ')'; },
   'session-end': function(d) { return d && d.endedBy && d.endedBy !== 'completed' ? 'Ended early: ' + (ENDED[d.endedBy] || d.endedBy) : 'Finished — answered every question'; },
+  compressed: function(d) { return 'Video made smaller for storage: ' + size(d && d.before) + ' → ' + size(d && d.after); },
+  'compress-failed': function(d) { return 'Could not make the video smaller — stored as recorded: ' + (d && d.reason); },
   stored: function(d) { return 'Recording stored — ' + (d && d.where); },
   'store-failed': function(d) { return 'Could not store the recording: ' + (d && d.reason); },
   'new-link': function(d) { return 'New link issued' + (d && d.by ? ' by ' + d.by : '') + (d && d.note ? ': ' + d.note : ''); },
@@ -181,7 +183,7 @@ register({
         kind: 'event',
         text: say ? say(d, q && q.length > 120 ? q.slice(0, 117) + '…' : q) : e.kind,
         at: when(e.recordCreatedDate),
-        sub: e.atMs !== null && e.atMs !== undefined && e.kind !== 'stored' && e.kind !== 'store-failed' ? clock(e.atMs) + ' into the video' : undefined
+        sub: e.atMs !== null && e.atMs !== undefined && ['stored', 'store-failed', 'compressed', 'compress-failed'].indexOf(e.kind) === -1 ? clock(e.atMs) + ' into the video' : undefined
       };
     });
   }

@@ -15,6 +15,16 @@
 // lost on the way back — overwrites itself instead of being appended twice.
 // It is kept in this app's data folder (XEPLR_DATA_DIR) until the whole video
 // is in storage, then the local copy is removed.
+//
+// SMALLER BEFORE IT IS STORED. A browser records 2–3 Mbit/s (about 1 GB an
+// hour); before it goes to S3 or Drive it is re-encoded (@xeplr/actions
+// video-compress: H.264 MP4, 720 lines, at most 700 kbit/s) — a person at a
+// desk comes out 10–40× smaller and plays in every browser. One at a time
+// (compressOne), so interviews ending together do not take the whole server.
+// Done once: a retried upload sends the smaller copy already made. If it
+// cannot be done (no ffmpeg, an unreadable file), the recording is stored as
+// it was recorded, and the timeline says so — a recording is never lost to
+// making it smaller.
 
 var crypto = require('crypto');
 var fs = require('fs');
@@ -243,6 +253,49 @@ async function finish(candidate, o) {
 
 // ── the recording, stored ──────────────────────────────────────────────
 
+/** A copy made smaller: recording.small.mp4 beside the recording. */
+var COMPRESSED_RE = /\.small\.mp4$/;
+
+/** One compression at a time in this process, in the order asked. */
+var compressing = Promise.resolve();
+function compressOne(fn) {
+  var turn = compressing.then(fn, fn);
+  compressing = turn.catch(function() {});
+  return turn;
+}
+
+/**
+ * The recording made smaller, once. Resolves to the candidate as it now is
+ * (recordingPath, mimeType, bytes of the copy) — or as it was, when there is
+ * nothing to do or it could not be done (said in the timeline).
+ */
+async function compressed(candidate) {
+  if (COMPRESSED_RE.test(candidate.recordingPath || '')) return candidate;
+  var k = await knex();
+  var rel = candidate.recordingPath;
+  var output = rel.slice(0, rel.length - path.extname(rel).length) + '.small.mp4';
+  var mt = getMtContext();
+  var res = await compressOne(function() {
+    // The queue's turn may come in another request's context: this one's.
+    var go = function() {
+      return actions.runAction(actions.builtins.videoCompress, { filePath: rel, output: output, quality: 'balanced', format: 'mp4', deleteSource: true });
+    };
+    return mt ? runWithMt(mt, go) : go();
+  });
+  if (res.status !== 'success') {
+    var reason = String((res.error && res.error.message) || 'it could not be read').replace(/^video-compress:\s*/, '').slice(0, 500);
+    await addEvent(candidate.id, 'compress-failed', null, { reason: reason });
+    console.warn('[interviews] could not make the recording of candidate ' + candidate.id + ' smaller; storing it as recorded: ' + reason);
+    return candidate;
+  }
+  var out = res.output;
+  if (!out.compressed) return candidate;   // already small: stored as it is
+  var changes = { recordingPath: out.filePath, mimeType: out.contentType, bytes: out.bytesAfter, recordModifiedDate: new Date() };
+  await scoped(k('candidates')).where({ id: candidate.id }).update(changes);
+  await addEvent(candidate.id, 'compressed', null, { before: out.bytesBefore, after: out.bytesAfter, seconds: out.seconds });
+  return Object.assign({}, candidate, changes);
+}
+
 /** Where one candidate's video goes in the interview's storage: <interview>/<candidate>-<id>.<ext>. */
 function storedName(candidate, interview) {
   return slug(candidate.name) + '-' + candidate.id + '.' + extensionFor(candidate.mimeType);
@@ -271,8 +324,9 @@ async function sendRecording(candidateId) {
     if (!row) throw new Error('The connection "Store recordings in" names was removed. Pick another in the interview.');
     var login = await require('@xeplr/connections').resolveConnection(interview.storageId);
     if (!login) throw new Error('The connection could not be opened.');
+    if (!fs.existsSync(dataDir.resolve(candidate.recordingPath, 'The recording'))) throw new Error('The local copy of the recording is missing.');
+    candidate = await compressed(candidate);
     var file = dataDir.resolve(candidate.recordingPath, 'The recording');
-    if (!fs.existsSync(file)) throw new Error('The local copy of the recording is missing.');
     var name = storedName(candidate, interview);
     var contentType = /mp4/.test(candidate.mimeType || '') ? 'video/mp4' : 'video/webm';
     var where;

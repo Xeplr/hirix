@@ -214,6 +214,8 @@ jobs:
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
           DEPLOY_ROOT: ${{ steps.settings.outputs.root }}
           INSTANCE: ${{ needs.bundle.outputs.instance }}
+          TARGET: ${{ needs.bundle.outputs.target }}
+          APP_NAME: ${{ vars.APP_NAME }}
           NAME: ${{ needs.bundle.outputs.name }}
           APP_URL: ${{ vars.APP_URL }}
           API_PORT: ${{ vars.API_PORT }}
@@ -221,11 +223,18 @@ jobs:
         run: |
           # Only the ports this environment gives; none → the env file keeps its own.
           PORTS="${API_PORT:+ --api-port '$API_PORT'}${AUTH_PORT:+ --auth-port '$AUTH_PORT'}"
+          # The environment's APP_NAME names it on the server (services, databases);
+          # none → the code's own name. dev is <app>-dev: its databases end in _dev.
+          APP=""
+          if [ -n "$APP_NAME" ]; then
+            APP=" --app '$APP_NAME'"
+            if [ "$TARGET" = dev ]; then INSTANCE="$APP_NAME-dev"; else INSTANCE="$APP_NAME"; fi
+          fi
           SSH="ssh -i $HOME/.ssh/deploy_key -p $DEPLOY_PORT -o BatchMode=yes $DEPLOY_USER@$DEPLOY_HOST"
           $SSH "sudo -n mkdir -p '$DEPLOY_ROOT/releases' && sudo -n chown \$(id -un) '$DEPLOY_ROOT' '$DEPLOY_ROOT/releases' && { command -v unzip >/dev/null || sudo -n apt-get install -y -qq unzip; }"
           scp -i ~/.ssh/deploy_key -P "$DEPLOY_PORT" -o BatchMode=yes \
             "dist/$NAME.zip" "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_ROOT/releases/"
-          $SSH "cd '$DEPLOY_ROOT/releases' && rm -rf '$NAME' && unzip -q '$NAME.zip' && rm '$NAME.zip' && bash '$NAME/activate.sh' --instance '$INSTANCE'$PORTS"
+          $SSH "cd '$DEPLOY_ROOT/releases' && rm -rf '$NAME' && unzip -q '$NAME.zip' && rm '$NAME.zip' && bash '$NAME/activate.sh'$APP --instance '$INSTANCE'$PORTS"
 
           # WAITING FOR ITS SETTINGS (a first deploy): the setup page's
           # one-time code goes in this run's summary — never in its log — so
