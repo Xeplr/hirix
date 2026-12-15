@@ -59,14 +59,16 @@ ROOT="$(dirname "$RELEASES")"
 SHARED="$ROOT/shared"
 NAME="$(basename "$HERE")"
 KEEP_RELEASES="${KEEP_RELEASES:-5}"
-APP="hirix"
+CODE="hirix"            # what the code and its bundles are called (releases/hirix-*)
 PORT_KEY="HIRIX_PORT"
 
+ASKED_APP=""
 ASKED_INSTANCE=""
 GIVEN_API_PORT=""
 GIVEN_AUTH_PORT=""
 while [ $# -gt 0 ]; do
   case "$1" in
+    --app) ASKED_APP="${2:-}"; shift ;;
     --instance) ASKED_INSTANCE="${2:-}"; shift ;;
     --api-port) GIVEN_API_PORT="${2:-}"; shift ;;
     --auth-port) GIVEN_AUTH_PORT="${2:-}"; shift ;;
@@ -75,6 +77,12 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+# THE APP NAME (--app, the repo's APP_NAME variable) is what this app is
+# called on the server: services <app>-api / -auth, databases <app>_api,
+# _auth, _workflow, _jobs, Redis prefix <app>:. Not given: the code's name.
+APP="${ASKED_APP:-$CODE}"
+[[ "$APP" =~ ^[a-z][a-z0-9-]*$ ]] || { echo "activate: app name '$APP': lower-case letters, digits and - only" >&2; exit 2; }
 
 say()  { printf '\n\033[1m▸ %s\033[0m\n' "$*"; }
 die()  { printf '\033[31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
@@ -138,6 +146,15 @@ if [ ! -f "$ENV_SHARED" ]; then
   chmod 600 "$ENV_SHARED"
   setenv "$ENV_SHARED" LOG_DIR "$SHARED/logs"
   setenv "$ENV_SHARED" XEPLR_DATA_DIR "$SHARED/data"
+  if [ "$APP" != "$CODE" ]; then
+    db="$(printf '%s' "$APP" | tr - _)"
+    setenv "$ENV_SHARED" DB_API "${db}_api"
+    setenv "$ENV_SHARED" AUTH_DB_NAME "${db}_auth"
+    setenv "$ENV_SHARED" DB_WORKFLOW "${db}_workflow"
+    setenv "$ENV_SHARED" DB_JOBS "${db}_jobs"
+    setenv "$ENV_SHARED" REDIS_PREFIX "$APP:"
+    echo "  app $APP: databases ${db}_api, ${db}_auth, ${db}_workflow, ${db}_jobs"
+  fi
   if [ "$INSTANCE" != "$APP" ]; then
     suffix="$(printf '%s' "${INSTANCE#"$APP"-}" | tr -c 'a-z0-9\n' '_')"
     for key in DB_API AUTH_DB_NAME DB_WORKFLOW DB_JOBS; do
@@ -362,7 +379,7 @@ echo "  logs: $INSTANCE-logs   ($INSTANCE-logs --help)"
 # timestamp, so name order is age order.
 
 ALL=()
-for d in "$RELEASES"/"$APP"-*/; do [ -d "$d" ] && ALL+=("$(basename "$d")"); done
+for d in "$RELEASES"/"$CODE"-*/; do [ -d "$d" ] && ALL+=("$(basename "$d")"); done
 mapfile -t OLD < <(printf '%s\n' ${ALL[@]+"${ALL[@]}"} | sort -r | tail -n +"$((KEEP_RELEASES + 1))")
 for r in ${OLD[@]+"${OLD[@]}"}; do
   [ -n "$r" ] && [ "$r" != "$NAME" ] || continue

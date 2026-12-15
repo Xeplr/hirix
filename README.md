@@ -155,6 +155,8 @@ Taking an interview needs no account: the link (`INTERVIEW_LINK_URL/<token>`) wo
 - **S3 bucket** — bucket, region, keys (`@xeplr/actions` `s3-upload`).
 - **Google shared drive** — the service account's JSON key and the folder's link. Add the service account's email to the shared drive as a Content manager; My Drive folders are refused (a service account has no storage of its own). **Test** checks the folder. Uploaded with `@xeplr/actions` `drive-upload` (resumable, in pieces).
 
+**Made smaller first.** A browser records 2–3 Mbit/s, about 1 GB an hour. Before a recording is stored it is re-encoded (`@xeplr/actions` `video-compress`, ffmpeg from the `ffmpeg-static` package): H.264 MP4, no taller than 720 lines, at most 700 kbit/s. A person at a desk comes out 10–40× smaller (≈ 50–350 MB an hour) and plays in every browser. It takes a few minutes for a long interview, one recording at a time. If it can't be done, the recording is stored as it was and the timeline says why; it is never lost to making it smaller. `npm ci` downloads the ffmpeg binary (~80 MB, from GitHub), so the server needs to reach github.com when it installs.
+
 The candidate page shows *stored*, or the error and a retry.
 
 ## Flows
