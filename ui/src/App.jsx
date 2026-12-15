@@ -14,6 +14,8 @@ import ViewInterviewRollout from './pages/ViewInterviewRollout.jsx'
 import InterviewSession from './pages/InterviewSession.jsx'
 import MyInterviews from './pages/MyInterviews.jsx'
 import Team from './pages/Team.jsx'
+import EmailTemplates from './pages/EmailTemplates.jsx'
+import EmailTemplate from './pages/EmailTemplate.jsx'
 import EditTask from './pages/EditTask.jsx'
 import FlowDesigner from './pages/FlowDesigner.jsx'
 import Journey from './pages/Journey.jsx'
@@ -70,6 +72,15 @@ const TeamIcon = (
     <circle cx="9" cy="7" r="4" />
     <path d="M19 8v6" />
     <path d="M22 11h-6" />
+  </svg>
+)
+
+// An envelope: the emails this app sends (Email templates).
+const EmailIcon = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="M22 6l-10 7L2 6" />
   </svg>
 )
 
@@ -150,6 +161,8 @@ function Shell() {
     { key: 'Interviews', group: 'Hiring', icon: InterviewsIcon, path: '/interviews', clickHandler: () => navigate('/interviews') },
     { key: 'Candidates', group: 'Hiring', icon: CandidatesIcon, path: '/candidates', clickHandler: () => navigate('/candidates') },
     { key: 'Interview rollouts', group: 'Hiring', icon: RolloutsIcon, path: '/interview-rollouts', clickHandler: () => navigate('/interview-rollouts') },
+    // @xeplr/email's menu row: the key must be exactly 'Email templates'.
+    { key: 'Email templates', group: 'Hiring', icon: EmailIcon, path: '/email-templates', clickHandler: () => navigate('/email-templates') },
     { key: 'Team', group: 'Hiring', icon: TeamIcon, path: '/team', clickHandler: () => navigate('/team') },
     // Always in the rail — the page says when Xeplr Workflow is not connected.
     { key: 'Flows', group: 'Automation', icon: FlowsIcon, path: '/flows', clickHandler: () => navigate('/flows') },
@@ -214,6 +227,9 @@ export default function App() {
         {/* <Route path="/interview-rollouts/:id" element={<EditInterviewRollout />} /> */}
         <Route path="/interview-rollouts/:id" element={<ViewInterviewRollout />} />
         <Route path="/team" element={<Team />} />
+        <Route path="/email-templates" element={<EmailTemplates />} />
+        {/* The email designer on one template, by its name (web only). */}
+        <Route path="/email-templates/:name" element={<EmailTemplate />} />
         <Route path="/forms/:form" element={<FormRecords />} />
         <Route path="/configure" element={<ConfigureUI />} />
         <Route path="/settings/connections" element={<Connections />} />

@@ -26,8 +26,10 @@
 //     candidates and that mail is set up; refuses changing one already sent.
 //   sendRollout (afterSave) — for each candidate: the interview, a new
 //     private link (token), the extra questions, then the invitation mail
-//     (api/emails/interview-invitation.email.json, sent with @xeplr/actions'
-//     sendEmail through the install's mail server). Counts what went out.
+//     (the "Interview invitation" template, @xeplr/email's store: the company's
+//     own copy from Email templates, else the one every company starts from,
+//     migrations-email/; sent with @xeplr/actions' sendEmail through the
+//     install's mail server). Counts what went out.
 
 var { register, runAction, builtins } = require('@xeplr/actions');
 var factory = require('@xeplr/factory');
@@ -43,7 +45,17 @@ var interviews = require('../../interviews');
 //   }
 // });
 
-var INVITATION = require('../../emails/interview-invitation.email.json');
+var email = require('@xeplr/email');
+
+// The template's name in the store (Email templates). The company's own copy
+// wins over the default (migrations-email/hirix_email_0001_interview_invitation.sql).
+var INVITATION = 'Interview invitation';
+
+/** The company's name, for the template's {{companyName}}. */
+async function companyName(knex, mtId1) {
+  var row = mtId1 ? await knex('companies').where({ id: mtId1 }).first('name') : null;
+  return (row && row.name) || 'The hiring team';
+}
 
 function idsOf(v) {
   if (Array.isArray(v)) return v.map(String).filter(Boolean);
@@ -104,8 +116,9 @@ register({
     var id = r.id || ctx.id;
     var interview = await factory.table('interviews').where({ id: r.interviewId, isActive: true }).first();
     if (!interview) return;
-    var model = await import('@xeplr/ui-factory/model');
     var by = ctx.user && (ctx.user.name || ctx.user.email) || '';
+    var company = (ctx.tenant && ctx.tenant.mtId1) || r.mtId1 || null;
+    var from = await companyName(ctx.knex, company);
 
     var candidates = await factory.table('candidates').whereIn('id', idsOf(r.candidateIds)).where({ isActive: true });
     var sent = 0;
@@ -132,10 +145,11 @@ register({
       });
       await interviews.addEvent(change.id, 'new-link', null, { by: by, note: 'Interview rollout' });
 
-      var mail = model.fillEmail(model.emailHtml(INVITATION), {
-        name: c.name, link: interviews.linkFor(change), validUntil: day(change.expiresAt), message: r.message || ''
-      });
       try {
+        // strict: false — the message is optional (empty stays empty).
+        var mail = await email.renderTemplate(INVITATION, {
+          name: c.name, companyName: from, link: interviews.linkFor(change), validUntil: day(change.expiresAt), message: r.message || ''
+        }, { mtId1: company, strict: false });
         // The system sender takes html only (no plain-text part).
         await runAction(builtins.sendEmail, { to: [c.email], subject: mail.subject, html: mail.html });
         sent++;
