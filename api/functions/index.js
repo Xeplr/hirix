@@ -48,6 +48,14 @@ var { register } = require('@xeplr/actions');
 // The video interviews' screens: interviews, candidates (their link, timeline, buttons).
 require('../screens/interview/interview.functions');
 require('../screens/candidate/candidate.functions');
+// Send Mail / Resend Mail on the candidate list (approved 2026-12-15).
+require('../screens/candidate/candidate-mail.functions');
+// The candidate's page: header, information, timeline across, Update result (approved 2026-12-15).
+require('../screens/candidate/candidate-view.functions');
+// A candidate's own details, from their interview link.
+require('../screens/candidate_profile/candidate-profile.functions');
+require('../screens/candidate_email/candidate-email.functions');
+// (not used) require('../screens/candidate_question/candidate-question.functions');
 require('../screens/my_interview/my-interview.functions');
 require('../screens/team_member/team-member.functions');
 

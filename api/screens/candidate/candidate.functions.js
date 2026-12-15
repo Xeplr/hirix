@@ -12,8 +12,11 @@ var interviews = require('../../interviews');
 
 // Written by the server only — the recorder, the storage, these functions.
 // The form loads them (hidden) and sends them back; a save never changes them.
+// var SERVER_FIELDS = ['status', 'storageStatus', 'token', 'expiresAt', 'startedAt', 'finishedAt', 'endedBy', 'durationSeconds',
+//   'flags', 'mimeType', 'chunks', 'bytes', 'recordingPath', 'storedAt', 'storageError'];
+// mailsSent: counted by Send / Resend Mail (candidate-mail.functions.js), never by a form save.
 var SERVER_FIELDS = ['status', 'storageStatus', 'token', 'expiresAt', 'startedAt', 'finishedAt', 'endedBy', 'durationSeconds',
-  'flags', 'mimeType', 'chunks', 'bytes', 'recordingPath', 'storedAt', 'storageError'];
+  'flags', 'mimeType', 'chunks', 'bytes', 'recordingPath', 'storedAt', 'storageError', 'mailsSent'];
 
 var STATUS = {
   invited: { text: 'Invited', tone: 'info' },
@@ -152,7 +155,9 @@ var EVENT_WORDS = {
   stored: function(d) { return 'Recording stored — ' + (d && d.where); },
   'store-failed': function(d) { return 'Could not store the recording: ' + (d && d.reason); },
   'new-link': function(d) { return 'New link issued' + (d && d.by ? ' by ' + d.by : '') + (d && d.note ? ': ' + d.note : ''); },
-  'send-again': function(d) { return 'Sending the recording again' + (d && d.by ? ' (' + d.by + ')' : ''); }
+  // 'send-again': function(d) { return 'Sending the recording again' + (d && d.by ? ' (' + d.by + ')' : ''); }
+  'send-again': function(d) { return 'Sending the recording again' + (d && d.by ? ' (' + d.by + ')' : ''); },
+  'mail-sent': function(d) { return 'Mail sent: ' + (d && d.what || '') + (d && d.by ? ' (by ' + d.by + ')' : ''); }
 };
 // Logged by the recorder too, already said by the server's own entry.
 var QUIET = ['started', 'ended'];

@@ -15,13 +15,19 @@
       "type": "number",
       "default": 1,
       "required": true,
-      "validation": { "min": 1, "max": 100, "integer": true }
+      "validation": {
+        "min": 1,
+        "max": 100,
+        "integer": true
+      }
     },
     {
       "label": "Question",
       "type": "textarea",
       "required": true,
-      "validation": { "maxLength": 1000 }
+      "validation": {
+        "maxLength": 1000
+      }
     },
     {
       "label": "Time to think (seconds)",
@@ -29,7 +35,11 @@
       "type": "number",
       "default": 30,
       "required": true,
-      "validation": { "min": 0, "max": 600, "integer": true }
+      "validation": {
+        "min": 0,
+        "max": 600,
+        "integer": true
+      }
     },
     {
       "label": "Time to answer (seconds)",
@@ -37,8 +47,26 @@
       "type": "number",
       "default": 120,
       "required": true,
-      "validation": { "min": 10, "max": 1800, "integer": true }
+      "validation": {
+        "min": 10,
+        "max": 1800,
+        "integer": true
+      }
+    },
+    {
+      "label": "Voice question",
+      "name": "voiceQuestion",
+      "type": "file",
+      "accept": ".mp3,.wav,.m4a,.webm,.ogg",
+      "maxSize": 10,
+      "width": "full",
+      "hidden": true
     }
   ],
-  "listColumns": ["position", "question", "thinkSeconds", "answerSeconds"]
+  "listColumns": [
+    "position",
+    "question",
+    "thinkSeconds",
+    "answerSeconds"
+  ]
 }

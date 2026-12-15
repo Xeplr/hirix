@@ -1,0 +1,54 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "candidate_email_list",
+  "name": "Candidate emails",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "nodes": [
+    {
+      "id": "list",
+      "type": "list",
+      "x": 0.04,
+      "y": 0.04,
+      "w": 0.92,
+      "h": 0.8,
+      "z": 1,
+      "props": {
+        "title": "Candidate emails",
+        "pageSize": 10,
+        "actions": [
+          "new",
+          "edit",
+          "delete"
+        ],
+        "openIn": "popup",
+        "editScreen": "candidate_email_edit",
+        "columns": [
+          {
+            "field": "sentAt",
+            "label": "Sent on"
+          },
+          {
+            "field": "purpose",
+            "label": "Purpose"
+          },
+          {
+            "field": "sentTo",
+            "label": "Sent to"
+          },
+          {
+            "field": "meetingAt",
+            "label": "Interview date and time"
+          },
+          {
+            "field": "location",
+            "label": "Location"
+          }
+        ]
+      }
+    }
+  ],
+  "source": "candidate_emails"
+}

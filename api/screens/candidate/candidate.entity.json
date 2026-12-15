@@ -27,11 +27,82 @@
       "required": true
     },
     {
+      "label": "Round",
+      "name": "round",
+      "type": "dropdown",
+      "default": "first",
+      "options": [
+        {
+          "id": "first",
+          "name": "First round"
+        },
+        {
+          "id": "second",
+          "name": "Second round"
+        },
+        {
+          "id": "final",
+          "name": "Final round"
+        },
+        {
+          "id": "face_to_face",
+          "name": "Face-to-face"
+        }
+      ]
+    },
+    {
       "label": "Notes",
       "type": "textarea",
       "validation": {
         "maxLength": 2000
       }
+    },
+    {
+      "label": "Additional questions",
+      "name": "additionalQuestions",
+      "type": "textarea",
+      "placeholder": "Questions for this candidate only, one per line",
+      "validation": {
+        "maxLength": 4000
+      }
+    },
+    {
+      "label": "Result",
+      "name": "result",
+      "type": "dropdown",
+      "default": "pending",
+      "options": [
+        {
+          "id": "pending",
+          "name": "Pending"
+        },
+        {
+          "id": "selected",
+          "name": "Selected"
+        },
+        {
+          "id": "rejected",
+          "name": "Rejected"
+        },
+        {
+          "id": "on_hold",
+          "name": "On hold"
+        },
+        {
+          "id": "next_round",
+          "name": "Next round"
+        }
+      ],
+      "hidden": true
+    },
+    {
+      "label": "Feedback",
+      "name": "feedback",
+      "type": "textarea",
+      "validation": {
+        "maxLength": 4000
+      },
+      "hidden": true
     },
     {
       "label": "Status",
@@ -68,7 +139,7 @@
       "options": [
         {
           "id": "none",
-          "name": "\u2014"
+          "name": "—"
         },
         {
           "id": "pending",
@@ -84,7 +155,7 @@
         },
         {
           "id": "failed",
-          "name": "Failed \u2014 retry"
+          "name": "Failed — retry"
         }
       ]
     },
@@ -188,6 +259,16 @@
       "validation": {
         "maxLength": 1000
       }
+    },
+    {
+      "label": "Mails sent",
+      "name": "mailsSent",
+      "type": "number",
+      "hidden": true,
+      "validation": {
+        "min": 0,
+        "integer": true
+      }
     }
   ],
   "listColumns": [
@@ -195,6 +276,7 @@
     "email",
     "interviewId",
     "status",
-    "storageStatus"
+    "storageStatus",
+    "result"
   ]
 }
