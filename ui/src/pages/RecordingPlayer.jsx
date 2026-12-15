@@ -49,9 +49,7 @@ export default function RecordingPlayer({ candidateId }) {
       {error ? <p className="app-recording-note">{error}</p> : null}
 
       {info && info.status === 'ready' ? (
-        // <>
-        // The video and its moments side by side (stacked on a phone).
-        <div className="app-recording-body">
+        <>
           <video ref={video} className="app-recording-video" controls preload="metadata" playsInline>
             <source src={info.url} type={info.type} />
             Your browser cannot play this video. Use Chrome or Edge.
@@ -74,8 +72,7 @@ export default function RecordingPlayer({ candidateId }) {
               </ul>
             </div>
           ) : null}
-        </div>
-        // </>
+        </>
       ) : null}
 
       {info && info.status === 'elsewhere' ? (

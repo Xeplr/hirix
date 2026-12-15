@@ -74,7 +74,8 @@ function localFile(candidate) {
 /** Each question and each answer, as moments in the video (from the timeline). */
 async function momentsOf(candidate) {
   var events = (await interviews.eventsOf(candidate.id)).slice().reverse();
-  var questions = await interviews.questionsOf(candidate.interviewId);
+  // var questions = await interviews.questionsOf(candidate.interviewId);
+  var questions = await interviews.questionsOf(candidate.interviewId, candidate);   // + extra questions (rollout)
   var textOf = {};
   questions.forEach(function(q) { textOf[q.id] = q.text || q.question; });
   var out = [];
@@ -94,7 +95,10 @@ var watch = express.Router();
 
 watch.get('/:id/watch', requireApi('Watch an interview recording'), async function(req, res) {
   try {
-    var candidate = await interviews.candidateById(req.params.id);   // this company's only
+    // var candidate = await interviews.candidateById(req.params.id);   // this company's only
+    // ROUNDS: an invite's id, or a candidate's (then their latest invite).
+    var candidate = await interviews.inviteById(req.params.id);   // this company's only
+    if (!candidate) { var latest = (await interviews.invitesOf(req.params.id))[0]; candidate = latest ? await interviews.inviteById(latest.id) : null; }
     if (!candidate) return res.status(404).json({ error: 'No such candidate.' });
     var where = interviews.storedWhere(candidate);
     var hasLocal = !!localFile(candidate);
@@ -135,7 +139,8 @@ play.get('/:token', function(req, res) {
   if (!p) return res.status(403).json({ error: 'This play link has expired. Reload the page.' });
   interviews.runIn(p.m || {}, async function() {
     try {
-      var candidate = await interviews.candidateById(p.c);
+      // var candidate = await interviews.candidateById(p.c);
+      var candidate = await interviews.inviteById(p.c);   // the play address names an invite
       if (!candidate) return res.status(404).json({ error: 'No such recording.' });
       var type = videoType(candidate);
       var range = req.headers.range;
@@ -220,4 +225,27 @@ function parseRange(range, size) {
   return start <= end && start < size ? { start: start, end: end } : null;
 }
 
-module.exports = { watch: watch, watchCatalog: watchCatalog, play: play };
+/**
+ * A candidate's recording as a details panel's VIDEO section (@xeplr/ui-factory
+ * 1.37.2, kind "video"): the same signed, short-lived play address /watch
+ * answers, and each question as a mark to jump to. Null when there is nothing
+ * to play here (no recording yet, or it is in Google Drive by link only).
+ * Called from a recordDetails function, which already checked the caller sees
+ * this company's candidate.
+ */
+async function videoSection(candidate, title) {
+  var where = interviews.storedWhere(candidate);
+  if (!localFile(candidate) && !s3Location(where) && !(where && where.drive)) return null;
+  var token = sign({ c: candidate.id, m: interviews.mtOf(candidate), exp: Date.now() + PLAY_TTL_MS });
+  var marks = (await momentsOf(candidate))
+    .filter(function(m) { return m.kind === 'question'; })
+    .map(function(m) {
+      // The question's first line, without a number someone typed in front of it.
+      var line = String(m.text || '').split('\n')[0].replace(/^\s*\d+[.)]\s*/, '').trim();
+      return { at: Math.max(0, m.atMs) / 1000, label: 'Question ' + m.number + (line ? ': ' + (line.length > 60 ? line.slice(0, 57) + '…' : line) : '') };
+    });
+  return { kind: 'video', title: title || 'Interview video', src: '/api/recording-play/' + token, type: videoType(candidate), marks: marks };
+}
+
+// module.exports = { watch: watch, watchCatalog: watchCatalog, play: play };
+module.exports = { watch: watch, watchCatalog: watchCatalog, play: play, videoSection: videoSection };

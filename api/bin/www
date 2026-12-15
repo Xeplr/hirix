@@ -105,6 +105,15 @@ async function start() {
   if (published.updated && published.updated.length) console.log('[api] updated screens from their files: ' + published.updated.join(', '));
   (published.refused || []).forEach(function(r) { console.warn('[api] screen ' + r.id + ' kept as published — its file was refused: ' + r.reason); });
 
+  // ROUNDS (2026-12-15): a candidate's link from before rounds becomes their
+  // first interview invite, once (interviews/index.js moveLinksToInvites).
+  try {
+    var moved = await require('../interviews').moveLinksToInvites();
+    if (moved) console.log('[api] moved ' + moved + ' candidate link(s) to interview invites');
+  } catch (err) {
+    console.warn('[api] could not move candidate links to interview invites: ' + (err && err.message));
+  }
+
   // FLOWS — @xeplr/workflow-api, inside this API, in a database of its own
   // (DB_WORKFLOW — created and migrated on first start). It follows this
   // app's tenancy and creates no companies or workspaces of its own.

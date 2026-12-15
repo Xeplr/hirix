@@ -6,10 +6,48 @@
   "subject": "Interview Invitation – Xeplr Hiring Process",
   "preheader": "Your interview link is inside.",
   "blocks": [
-    { "id": "b1", "type": "text", "props": { "text": "Dear {{name}}," } },
-    { "id": "b2", "type": "text", "props": { "text": "Thank you for applying. We are pleased to inform you that you have been selected to move forward to the next stage of our hiring process.\n\nPlease complete your interview using the link provided below within the specified validity period." } },
-    { "id": "b3", "type": "button", "props": { "label": "Start your interview", "href": "{{link}}" } },
-    { "id": "b4", "type": "text", "props": { "text": "This link is valid until {{validUntil}}." } },
-    { "id": "b5", "type": "text", "props": { "text": "We look forward to learning more about you.\n\nBest regards,\nXeplr Hiring Team" } }
+    {
+      "id": "b1",
+      "type": "text",
+      "props": {
+        "text": "Dear {{name}},"
+      }
+    },
+    {
+      "id": "b2",
+      "type": "text",
+      "props": {
+        "text": "Thank you for applying. We are pleased to inform you that you have been selected to move forward to the next stage of our hiring process.\n\nPlease complete your interview using the link provided below within the specified validity period."
+      }
+    },
+    {
+      "id": "b2m",
+      "type": "text",
+      "props": {
+        "text": "{{message}}"
+      }
+    },
+    {
+      "id": "b3",
+      "type": "button",
+      "props": {
+        "label": "Start your interview",
+        "href": "{{link}}"
+      }
+    },
+    {
+      "id": "b4",
+      "type": "text",
+      "props": {
+        "text": "This link is valid until {{validUntil}}."
+      }
+    },
+    {
+      "id": "b5",
+      "type": "text",
+      "props": {
+        "text": "We look forward to learning more about you.\n\nBest regards,\nXeplr Hiring Team"
+      }
+    }
   ]
 }

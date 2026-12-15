@@ -118,16 +118,94 @@ function addDays(days) {
 }
 
 // ── reading ────────────────────────────────────────────────────────────
+//
+// ROUNDS (2026-12-15): a candidate can be sent an interview many times —
+// round 1, round 2, again. Each send is an INVITE (screens/interview_invite,
+// table interview_invites): its own link (token), status, recording, result.
+// The candidate is the person (name, email, phone). Everything below that
+// is about ONE link — the session, the recording, storage, the timeline —
+// works on an invite, read as the invite with its candidate's name and email
+// on top (asSession), so `x.id` is the INVITE's id and `x.candidateId` the
+// person's. The candidate's own status / interview / result columns show the
+// LATEST invite (touchCandidate), for the Candidates list.
+
+/** An invite with its candidate's name, email and phone — what a session works on. */
+function asSession(invite, person) {
+  if (!invite) return null;
+  return Object.assign({}, invite, { name: person ? person.name : '', email: person ? person.email : '', phone: person ? person.phone : '' });
+}
+
+/** One invite of this company, with its candidate (asSession), or null. */
+async function inviteById(id) {
+  if (!id) return null;
+  var k = await knex();
+  var invite = await scoped(k('interview_invites')).where({ id: id, isActive: true }).first();
+  if (!invite) return null;
+  var person = await scoped(k('candidates')).where({ id: invite.candidateId }).first('name', 'email', 'phone');
+  return asSession(invite, person);
+}
+
+/** A candidate's invites, newest first. */
+async function invitesOf(candidateId) {
+  var k = await knex();
+  return scoped(k('interview_invites')).where({ candidateId: candidateId, isActive: true }).orderBy('recordCreatedDate', 'desc');
+}
+
+/**
+ * The candidate's own interview / status / recording / result columns follow
+ * their LATEST invite — what the Candidates list shows. Never throws.
+ */
+async function touchCandidate(candidateId) {
+  try {
+    var k = await knex();
+    var latest = await scoped(k('interview_invites')).where({ candidateId: candidateId, isActive: true }).orderBy('recordCreatedDate', 'desc').first();
+    if (!latest) return;
+    await scoped(k('candidates')).where({ id: candidateId }).update({
+      interviewId: latest.interviewId, rolloutId: latest.rolloutId, status: latest.status, storageStatus: latest.storageStatus,
+      result: latest.result || 'pending', recordModifiedDate: new Date()
+    });
+  } catch (err) {
+    console.warn('[interviews] could not update candidate ' + candidateId + ' from its latest invite: ' + (err && err.message));
+  }
+}
+
+/**
+ * A NEW invite — a new round, or the same interview sent again: its own link,
+ * nothing recorded yet. In the company of the current work (stamp). Returns it.
+ */
+async function createInvite(o) {
+  var k = await knex();
+  var now = new Date();
+  var row = stamp({
+    id: generateId(), candidateId: o.candidateId, interviewId: o.interviewId, rolloutId: o.rolloutId || null,
+    additionalQuestions: o.additionalQuestions || null, token: newToken(), status: 'invited', expiresAt: o.expiresAt,
+    startedAt: null, finishedAt: null, endedBy: null, durationSeconds: null, flags: 0, mimeType: null, chunks: 0, bytes: 0,
+    recordingPath: null, storageStatus: 'none', storedAt: null, storageError: null, result: 'pending', feedback: null,
+    isActive: true, recordCreatedDate: now, recordModifiedDate: now
+  });
+  await k('interview_invites').insert(row);
+  await touchCandidate(o.candidateId);
+  return row;
+}
 
 async function candidateById(id) {
   var k = await knex();
   return scoped(k('candidates')).where({ id: id, isActive: true }).first();
 }
 
+// async function candidateByToken(token) {
+//   if (!TOKEN_RE.test(String(token || ''))) return null;
+//   var k = await knex();
+//   return k('candidates').where({ token: token, isActive: true }).first();   // unscoped: the token finds the company
+// }
+/** The INVITE a link names (asSession: with its candidate's name and email), or null. */
 async function candidateByToken(token) {
   if (!TOKEN_RE.test(String(token || ''))) return null;
   var k = await knex();
-  return k('candidates').where({ token: token, isActive: true }).first();   // unscoped: the token finds the company
+  var invite = await k('interview_invites').where({ token: token, isActive: true }).first();   // unscoped: the token finds the company
+  if (!invite) return null;
+  var person = await k('candidates').where({ id: invite.candidateId, mtId1: invite.mtId1 }).first('name', 'email', 'phone');
+  return asSession(invite, person);
 }
 
 async function interviewById(id) {
@@ -136,12 +214,29 @@ async function interviewById(id) {
   return scoped(k('interviews')).where({ id: id, isActive: true }).first();
 }
 
-async function questionsOf(interviewId) {
+// async function questionsOf(interviewId) {
+//   var k = await knex();
+//   var rows = await scoped(k('interview_questions')).where({ interviewId: interviewId, isActive: true }).orderBy([{ column: 'position' }, { column: 'recordCreatedDate' }]);
+//   return rows.map(function(q) {
+//     return { id: q.id, text: q.question, thinkSeconds: Number(q.thinkSeconds), answerSeconds: Number(q.answerSeconds) };
+//   });
+// }
+// 2026-12-15 (Interview Rollout, approved by the user): after the interview's
+// own questions come the candidate's extra questions — the rollout's "Extra
+// questions", one per line, kept on the candidate (additionalQuestions) —
+// with the timing of the interview's last question.
+async function questionsOf(interviewId, candidate) {
   var k = await knex();
   var rows = await scoped(k('interview_questions')).where({ interviewId: interviewId, isActive: true }).orderBy([{ column: 'position' }, { column: 'recordCreatedDate' }]);
-  return rows.map(function(q) {
+  var list = rows.map(function(q) {
     return { id: q.id, text: q.question, thinkSeconds: Number(q.thinkSeconds), answerSeconds: Number(q.answerSeconds) };
   });
+  var extra = candidate && candidate.additionalQuestions ? String(candidate.additionalQuestions).split(/\r?\n/).map(function(t) { return t.trim(); }).filter(Boolean) : [];
+  var last = list[list.length - 1] || { thinkSeconds: 30, answerSeconds: 120 };
+  extra.forEach(function(text, i) {
+    list.push({ id: 'extra-' + (i + 1), text: text, thinkSeconds: last.thinkSeconds, answerSeconds: last.answerSeconds });
+  });
+  return list;
 }
 
 /** What can happen with this link now: 'open' | 'started' | 'done' | 'expired' | 'closed'. */
@@ -155,28 +250,44 @@ function linkState(candidate, interview) {
 
 // ── the timeline ───────────────────────────────────────────────────────
 
-async function addEvent(candidateId, kind, atMs, detail) {
+// async function addEvent(candidateId, kind, atMs, detail) {
+/** One timeline entry of an INVITE (its id); the candidate's id is kept beside it. */
+async function addEvent(inviteId, kind, atMs, detail) {
   var k = await knex();
   var flag = FLAG_KINDS.indexOf(kind) !== -1;
+  var invite = await scoped(k('interview_invites')).where({ id: inviteId }).first('candidateId');
   await k('interview_events').insert(stamp({
     id: generateId(),
-    candidateId: candidateId,
+    // candidateId: candidateId,
+    candidateId: invite ? invite.candidateId : inviteId,
+    inviteId: inviteId,
     kind: String(kind).slice(0, 40),
     atMs: Number.isFinite(Number(atMs)) ? Math.max(0, Math.round(Number(atMs))) : null,
     detail: detail === undefined || detail === null ? null : JSON.stringify(detail),
     flag: flag
   }));
-  if (flag) await scoped(k('candidates')).where({ id: candidateId }).increment('flags', 1);
+  // if (flag) await scoped(k('candidates')).where({ id: candidateId }).increment('flags', 1);
+  if (flag) await scoped(k('interview_invites')).where({ id: inviteId }).increment('flags', 1);
 }
 
-async function eventsOf(candidateId) {
+// async function eventsOf(candidateId) {
+//   var k = await knex();
+//   return scoped(k('interview_events')).where({ candidateId: candidateId }).orderBy('recordCreatedDate', 'desc').limit(MAX_EVENTS);
+// }
+/** An invite's timeline, newest first. */
+async function eventsOf(inviteId) {
   var k = await knex();
-  return scoped(k('interview_events')).where({ candidateId: candidateId }).orderBy('recordCreatedDate', 'desc').limit(MAX_EVENTS);
+  return scoped(k('interview_events')).where({ inviteId: inviteId }).orderBy('recordCreatedDate', 'desc').limit(MAX_EVENTS);
 }
 
-async function eventCount(candidateId) {
+// async function eventCount(candidateId) {
+//   var k = await knex();
+//   var row = await scoped(k('interview_events')).where({ candidateId: candidateId }).count({ n: '*' }).first();
+//   return Number(row && row.n) || 0;
+// }
+async function eventCount(inviteId) {
   var k = await knex();
-  var row = await scoped(k('interview_events')).where({ candidateId: candidateId }).count({ n: '*' }).first();
+  var row = await scoped(k('interview_events')).where({ inviteId: inviteId }).count({ n: '*' }).first();
   return Number(row && row.n) || 0;
 }
 
@@ -191,7 +302,8 @@ async function start(candidate, o) {
   var rel = path.join('interviews', candidate.id, 'recording.' + extensionFor(o.mimeType));
   var file = dataDir.resolve(rel, 'The recording');
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  var n = await scoped(k('candidates'))
+  // var n = await scoped(k('candidates'))
+  var n = await scoped(k('interview_invites'))
     .where({ id: candidate.id, status: 'invited' })
     .update({
       status: 'started', startedAt: new Date(), finishedAt: null, endedBy: null, durationSeconds: null,
@@ -201,6 +313,7 @@ async function start(candidate, o) {
   if (!n) throw httpError(409, 'This interview has already been started.', 'ALREADY_STARTED');
   fs.writeFileSync(file, Buffer.alloc(0));
   await addEvent(candidate.id, 'session-start', 0, { mimeType: o.mimeType || '', browser: String(o.userAgent || '').slice(0, 200) });
+  await touchCandidate(candidate.candidateId);
 }
 
 /**
@@ -226,7 +339,8 @@ async function writePiece(candidate, seq, body) {
     fs.closeSync(fd);
   }
   var k = await knex();
-  var n = await scoped(k('candidates')).where({ id: candidate.id, chunks: expected, status: 'started' })
+  // var n = await scoped(k('candidates')).where({ id: candidate.id, chunks: expected, status: 'started' })
+  var n = await scoped(k('interview_invites')).where({ id: candidate.id, chunks: expected, status: 'started' })
     .update({ chunks: expected + 1, bytes: offset + body.length });
   if (!n) throw httpError(409, 'Another copy of this page is sending pieces.', 'CONCURRENT');
   return { seq: seq, next: expected + 1 };
@@ -237,7 +351,8 @@ async function finish(candidate, o) {
   if (candidate.status !== 'started') throw httpError(409, 'This interview is not recording.', 'NOT_RECORDING');
   var k = await knex();
   var endedBy = String(o.endedBy || 'completed').slice(0, 30);
-  var n = await scoped(k('candidates')).where({ id: candidate.id, status: 'started' }).update({
+  // var n = await scoped(k('candidates')).where({ id: candidate.id, status: 'started' }).update({
+  var n = await scoped(k('interview_invites')).where({ id: candidate.id, status: 'started' }).update({
     status: endedBy === 'completed' ? 'completed' : 'ended_early',
     endedBy: endedBy,
     finishedAt: new Date(),
@@ -249,6 +364,7 @@ async function finish(candidate, o) {
   var got = Number(candidate.chunks) || 0;
   if (Number.isInteger(o.chunks) && o.chunks !== got) await addEvent(candidate.id, 'pieces-missing', o.durationMs, { sent: o.chunks, received: got });
   await addEvent(candidate.id, 'session-end', o.durationMs, { endedBy: endedBy, pieces: got, bytes: Number(candidate.bytes) || 0 });
+  await touchCandidate(candidate.candidateId);
 }
 
 // ── the recording, stored ──────────────────────────────────────────────
@@ -291,7 +407,9 @@ async function compressed(candidate) {
   var out = res.output;
   if (!out.compressed) return candidate;   // already small: stored as it is
   var changes = { recordingPath: out.filePath, mimeType: out.contentType, bytes: out.bytesAfter, recordModifiedDate: new Date() };
-  await scoped(k('candidates')).where({ id: candidate.id }).update(changes);
+  // await scoped(k('candidates')).where({ id: candidate.id }).update(changes);
+  // Rounds: the recording belongs to the invite (candidate.id is the invite's id).
+  await scoped(k('interview_invites')).where({ id: candidate.id }).update(changes);
   await addEvent(candidate.id, 'compressed', null, { before: out.bytesBefore, after: out.bytesAfter, seconds: out.seconds });
   return Object.assign({}, candidate, changes);
 }
@@ -311,11 +429,15 @@ function s3ConsoleUrl(bucket, region, key) {
  * outcome is written on the candidate (storageStatus stored | failed, with
  * the reason) and in the timeline; "Send the recording again" retries.
  */
+// async function sendRecording(candidateId) {
+/** Send an INVITE's finished recording (its id) to its interview's storage. */
 async function sendRecording(candidateId) {
   var k = await knex();
-  var candidate = await candidateById(candidateId);
+  // var candidate = await candidateById(candidateId);
+  var candidate = await inviteById(candidateId);   // candidateId here is the INVITE's id
   if (!candidate || !candidate.recordingPath) return { ok: false, reason: 'No recording.' };
-  var claimed = await scoped(k('candidates')).where({ id: candidateId }).whereIn('storageStatus', ['pending', 'failed']).update({ storageStatus: 'sending', storageError: null });
+  // var claimed = await scoped(k('candidates')).where({ id: candidateId })
+  var claimed = await scoped(k('interview_invites')).where({ id: candidateId }).whereIn('storageStatus', ['pending', 'failed']).update({ storageStatus: 'sending', storageError: null });
   if (!claimed) return { ok: false, reason: 'Already being sent, or already stored.' };
   try {
     var interview = await interviewById(candidate.interviewId);
@@ -361,18 +483,41 @@ async function sendRecording(candidateId) {
       throw new Error('"' + row.label + '" is a ' + row.connectionType + ' connection — recordings go to an S3 bucket or a Google Drive folder.');
     }
 
-    await scoped(k('candidates')).where({ id: candidateId }).update({ storageStatus: 'stored', storedAt: JSON.stringify(where), storageError: null, recordModifiedDate: new Date() });
+    // await scoped(k('candidates')).where({ id: candidateId }).update({ storageStatus: 'stored', storedAt: JSON.stringify(where), storageError: null, recordModifiedDate: new Date() });
+    await scoped(k('interview_invites')).where({ id: candidateId }).update({ storageStatus: 'stored', storedAt: JSON.stringify(where), storageError: null, recordModifiedDate: new Date() });
     await addEvent(candidateId, 'stored', null, { where: where.text, connection: row.label });
+    await touchCandidate(candidate.candidateId);
     // Stored: the local copy has done its job (the data folder is not an archive).
     try { fs.unlinkSync(file); } catch (_) { /* already gone */ }
     return { ok: true, where: where };
   } catch (err) {
     var reason = String((err && err.message) || err).slice(0, 1000);
-    await scoped(k('candidates')).where({ id: candidateId }).update({ storageStatus: 'failed', storageError: reason, recordModifiedDate: new Date() });
+    // await scoped(k('candidates')).where({ id: candidateId }).update({ storageStatus: 'failed', storageError: reason, recordModifiedDate: new Date() });
+    await scoped(k('interview_invites')).where({ id: candidateId }).update({ storageStatus: 'failed', storageError: reason, recordModifiedDate: new Date() });
     await addEvent(candidateId, 'store-failed', null, { reason: reason });
+    await touchCandidate(candidate.candidateId);
     console.warn('[interviews] could not store the recording of candidate ' + candidateId + ': ' + reason);
     return { ok: false, reason: reason };
   }
+}
+
+/**
+ * ONCE, after the interview_invites table exists (bin/www, after publishing):
+ * every candidate who had a link before rounds existed gets it as their first
+ * invite — the same id, so the recording's folder, the timeline and play
+ * addresses keep working. Idempotent: an invite already there is left alone.
+ * Across companies on purpose (a boot step, no request).
+ */
+async function moveLinksToInvites() {
+  var k = await knex();
+  var cols = ['interviewId', 'rolloutId', 'additionalQuestions', 'status', 'storageStatus', 'token', 'expiresAt', 'startedAt', 'finishedAt',
+    'endedBy', 'durationSeconds', 'flags', 'mimeType', 'chunks', 'bytes', 'recordingPath', 'storedAt', 'storageError', 'result', 'feedback']
+    .concat(MT).concat(['isActive', 'recordCreatedDate', 'recordModifiedDate']);
+  var quoted = cols.map(function(c) { return '"' + c + '"'; }).join(', ');
+  var r = await k.raw('INSERT INTO "interview_invites" ("id", "candidateId", ' + quoted + ') ' +
+    'SELECT c."id", c."id", ' + cols.map(function(c) { return 'c."' + c + '"'; }).join(', ') + ' FROM "candidates" c ' +
+    'WHERE c."token" IS NOT NULL AND c."interviewId" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM "interview_invites" i WHERE i."id" = c."id")');
+  return r.rowCount || 0;
 }
 
 /** storedAt as saved: { text, href }, or null. */
@@ -397,6 +542,11 @@ module.exports = {
   httpError: httpError,
   candidateById: candidateById,
   candidateByToken: candidateByToken,
+  inviteById: inviteById,
+  invitesOf: invitesOf,
+  touchCandidate: touchCandidate,
+  createInvite: createInvite,
+  moveLinksToInvites: moveLinksToInvites,
   interviewById: interviewById,
   questionsOf: questionsOf,
   linkState: linkState,

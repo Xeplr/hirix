@@ -24,31 +24,7 @@
       "name": "interviewId",
       "type": "dropdown",
       "table": "interviews",
-      "required": true
-    },
-    {
-      "label": "Round",
-      "name": "round",
-      "type": "dropdown",
-      "default": "first",
-      "options": [
-        {
-          "id": "first",
-          "name": "First round"
-        },
-        {
-          "id": "second",
-          "name": "Second round"
-        },
-        {
-          "id": "final",
-          "name": "Final round"
-        },
-        {
-          "id": "face_to_face",
-          "name": "Face-to-face"
-        }
-      ]
+      "hidden": true
     },
     {
       "label": "Notes",
@@ -56,53 +32,6 @@
       "validation": {
         "maxLength": 2000
       }
-    },
-    {
-      "label": "Additional questions",
-      "name": "additionalQuestions",
-      "type": "textarea",
-      "placeholder": "Questions for this candidate only, one per line",
-      "validation": {
-        "maxLength": 4000
-      }
-    },
-    {
-      "label": "Result",
-      "name": "result",
-      "type": "dropdown",
-      "default": "pending",
-      "options": [
-        {
-          "id": "pending",
-          "name": "Pending"
-        },
-        {
-          "id": "selected",
-          "name": "Selected"
-        },
-        {
-          "id": "rejected",
-          "name": "Rejected"
-        },
-        {
-          "id": "on_hold",
-          "name": "On hold"
-        },
-        {
-          "id": "next_round",
-          "name": "Next round"
-        }
-      ],
-      "hidden": true
-    },
-    {
-      "label": "Feedback",
-      "name": "feedback",
-      "type": "textarea",
-      "validation": {
-        "maxLength": 4000
-      },
-      "hidden": true
     },
     {
       "label": "Status",
@@ -261,14 +190,57 @@
       }
     },
     {
-      "label": "Mails sent",
-      "name": "mailsSent",
-      "type": "number",
-      "hidden": true,
+      "label": "Result",
+      "name": "result",
+      "type": "dropdown",
+      "options": [
+        {
+          "id": "pending",
+          "name": "Pending"
+        },
+        {
+          "id": "selected",
+          "name": "Selected"
+        },
+        {
+          "id": "rejected",
+          "name": "Rejected"
+        },
+        {
+          "id": "on_hold",
+          "name": "On hold"
+        },
+        {
+          "id": "next_round",
+          "name": "Next round"
+        }
+      ],
+      "default": "pending",
+      "hidden": true
+    },
+    {
+      "label": "Feedback",
+      "name": "feedback",
+      "type": "textarea",
       "validation": {
-        "min": 0,
-        "integer": true
-      }
+        "maxLength": 4000
+      },
+      "hidden": true
+    },
+    {
+      "label": "Additional questions",
+      "name": "additionalQuestions",
+      "type": "textarea",
+      "validation": {
+        "maxLength": 4000
+      },
+      "hidden": true
+    },
+    {
+      "label": "Rollout",
+      "name": "rolloutId",
+      "type": "text",
+      "hidden": true
     }
   ],
   "listColumns": [
@@ -276,7 +248,6 @@
     "email",
     "interviewId",
     "status",
-    "storageStatus",
-    "result"
+    "storageStatus"
   ]
 }

@@ -5,7 +5,7 @@
   "name": "Candidates",
   "units": "fraction",
   "aspect": 1,
-  "width": 800,
+  "width": 1000,
   "nodes": [
     {
       "id": "list",
@@ -19,38 +19,42 @@
         "title": "Candidates",
         "pageSize": 10,
         "actions": [
-          "new"
+          "new",
+          "edit",
+          "delete"
         ],
         "openIn": "page",
         "editScreen": "candidate_edit",
         "columns": [
           {
             "field": "name",
-            "label": "Candidate"
+            "label": "Name"
           },
           {
-            "field": "round",
-            "label": "Interview",
-            "text": "roundText"
+            "field": "email",
+            "label": "Email"
+          },
+          {
+            "field": "notes",
+            "label": "Notes"
+          },
+          {
+            "field": "interviewId",
+            "label": "Interview"
+          },
+          {
+            "field": "status",
+            "label": "Status"
+          },
+          {
+            "field": "storageStatus",
+            "label": "Recording"
           },
           {
             "field": "result",
-            "label": "Result",
-            "text": "resultText",
-            "toneFrom": "resultTone"
-          },
-          {
-            "field": "mailsSent",
-            "label": "Mail",
-            "text": "mailsText"
+            "label": "Result"
           }
-        ],
-        "rowOpen": true,
-        "rowsFrom": "candidateRows",
-        "empty": "No candidates yet.",
-        "search": {
-          "placeholder": "Search name, email or interview"
-        }
+        ]
       }
     }
   ],

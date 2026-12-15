@@ -1,0 +1,65 @@
+{
+  "entity": "interview_rollout",
+  "columns": 1,
+  "openIn": "page",
+  "fields": [
+    {
+      "label": "Interview",
+      "name": "interviewId",
+      "type": "dropdown",
+      "table": "interviews",
+      "required": true
+    },
+    {
+      "label": "Candidates",
+      "name": "candidateIds",
+      "type": "multiselect",
+      "table": "candidates",
+      "required": true,
+      "validation": {
+        "minItems": 1
+      }
+    },
+    {
+      "label": "Extra questions",
+      "name": "extraQuestions",
+      "type": "textarea",
+      "placeholder": "Only for these candidates, one question per line (optional)",
+      "validation": {
+        "maxLength": 4000
+      }
+    },
+    {
+      "label": "Message in the mail",
+      "name": "message",
+      "type": "textarea",
+      "placeholder": "A short note to the candidates (optional)",
+      "validation": {
+        "maxLength": 2000
+      }
+    },
+    {
+      "label": "Sent at",
+      "name": "sentAt",
+      "type": "datetime",
+      "hidden": true
+    },
+    {
+      "label": "Sent to",
+      "name": "sentCount",
+      "type": "number",
+      "hidden": true
+    },
+    {
+      "label": "Not sent",
+      "name": "notSent",
+      "type": "textarea",
+      "hidden": true
+    }
+  ],
+  "listColumns": [
+    "interviewId",
+    "sentAt",
+    "sentCount"
+  ]
+}

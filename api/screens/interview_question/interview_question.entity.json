@@ -7,7 +7,8 @@
       "name": "interviewId",
       "type": "dropdown",
       "table": "interviews",
-      "required": true
+      "required": true,
+      "default": "{params.interviewId}"
     },
     {
       "label": "Order",
@@ -52,15 +53,6 @@
         "max": 1800,
         "integer": true
       }
-    },
-    {
-      "label": "Voice question",
-      "name": "voiceQuestion",
-      "type": "file",
-      "accept": ".mp3,.wav,.m4a,.webm,.ogg",
-      "maxSize": 10,
-      "width": "full",
-      "hidden": true
     }
   ],
   "listColumns": [

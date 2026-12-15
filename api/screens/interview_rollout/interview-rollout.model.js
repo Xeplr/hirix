@@ -1,15 +1,15 @@
-// The model for candidate profile records — how values are shaped between your code and
-// the "candidate_profiles" table, like Sequelize's getters and setters.
+// The model for interview rollout records — how values are shaped between your code and
+// the "interview_rollouts" table, like Sequelize's getters and setters.
 //
-// Register with @xeplr/factory:  factory.init({ knex, models: [require('./candidate-profile.model')] })
+// Register with @xeplr/factory:  factory.init({ knex, models: [require('./interview-rollout.model')] })
 //
-// Used everywhere: the screens' routes and factory.table('candidate_profiles'). Models shape
+// Used everywhere: the screens' routes and factory.table('interview_rollouts'). Models shape
 // data; the functions its events name decide behaviour.
 
 var { FactoryModel } = require('@xeplr/factory');
 
-class CandidateProfileModel extends FactoryModel {
-  static table = 'candidate_profiles';
+class InterviewRolloutModel extends FactoryModel {
+  static table = 'interview_rollouts';
 
   // Per field: set(value, values) before it is written, get(value, row) after it is read.
   //   tags: { set: (v) => (Array.isArray(v) ? v.join(',') : v), get: (v) => (v ? v.split(',') : []) }
@@ -26,4 +26,4 @@ class CandidateProfileModel extends FactoryModel {
   }
 }
 
-module.exports = CandidateProfileModel;
+module.exports = InterviewRolloutModel;

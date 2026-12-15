@@ -17,41 +17,11 @@
 //
 // A refusal the candidate cannot fix by trying again (link used, expired,
 // interview closed) comes back with `fatal`, and the recorder stops retrying.
-// import { useEffect, useMemo, useState } from 'react'
-// import { useParams } from 'react-router-dom'
-// import { FactoryScreen } from '@xeplr/ui-factory'
-//
-// const BASE = '/api/interview-session/'
-//
-// BEFORE THE INTERVIEW: THE CANDIDATE'S DETAILS (2026-12-15). The page first
-// shows xeplr's own "candidate_profile_edit" form — the screen as published,
-// sent with the session — and only once it is saved, the interview. It is
-// saved by @xeplr/factory's own routes (save, checks, the ID card's upload),
-// mounted for this link at /api/interview-form/<token> (routes/candidateForm.js);
-// the token in that address is the key, so plain fetch is enough — the
-// candidate has no account. Moving on after Save is the form's front-end
-// hook (save → super, then onSaved).
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { FactoryScreen, FactoryHooks, createFactoryApi } from '@xeplr/ui-factory'
+import { FactoryScreen } from '@xeplr/ui-factory'
 
 const BASE = '/api/interview-session/'
-const FORM_BASE = '/api/interview-form/'
-
-/** The details form's hooks: every method runs the default; after Save, the interview. */
-class ProfileHooks extends FactoryHooks {
-  constructor(onSaved) {
-    super()
-    this.onSaved = onSaved
-  }
-
-  save(values, ctx) {
-    return Promise.resolve(super.save(values, ctx)).then((saved) => {
-      this.onSaved()
-      return saved
-    })
-  }
-}
 
 /** One call; a refusal becomes an Error carrying the server's words and `fatal`. */
 async function call(url, init) {
@@ -93,14 +63,6 @@ export default function InterviewSession() {
     finish: (summary) => call(path + '/finish', json(summary))
   }, [session, path])
 
-  // xeplr's form API for this link, and the details form's hooks.
-  const [profileSent, setProfileSent] = useState(false)
-  const profileApi = useMemo(() => createFactoryApi({
-    fetch: (url, init) => window.fetch(url, init),
-    base: FORM_BASE + encodeURIComponent(token || '')
-  }), [token])
-  const profileHooks = useMemo(() => new ProfileHooks(() => setProfileSent(true)), [])
-
   if (error) {
     return (
       <div className="app-page app-interview">
@@ -109,17 +71,9 @@ export default function InterviewSession() {
     )
   }
   if (!session) return null
-  // return (
-  //   <div className="app-page app-interview">
-  //     <FactoryScreen document={session.screen} recording={recording} />
-  //   </div>
-  // )
-  const needsProfile = session.profile && !session.profile.done && !profileSent
   return (
     <div className="app-page app-interview">
-      {needsProfile
-        ? <FactoryScreen document={session.profile.screen} {...profileApi.screenProps} hooks={profileHooks} />
-        : <FactoryScreen document={session.screen} recording={recording} />}
+      <FactoryScreen document={session.screen} recording={recording} />
     </div>
   )
 }

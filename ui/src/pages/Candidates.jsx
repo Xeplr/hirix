@@ -19,8 +19,7 @@ export default function Candidates() {
   }, [])
 
   return (
-    // <div className="app-page">
-    <div className="app-page app-candidates">
+    <div className="app-page">
       <div className="app-page-main">
         {error && <div className="app-error">Could not load the candidate list — {error}</div>}
         {/* loadScreen lets the list's Edit / New fetch "candidate_edit" when first opened. */}

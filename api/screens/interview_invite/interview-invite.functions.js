@@ -1,7 +1,7 @@
-// Functions for candidate email records — the code the "candidate_email_edit" screen's events run.
+// Functions for interview invite records — the code the "interview_invite_edit" screen's events run.
 //
 // Each is registered with @xeplr/actions under the EVENT it is for, and runs
-// once the screen NAMES it — in candidate-email-edit.screen.json's "events", or in the
+// once the screen NAMES it — in interview-invite-edit.screen.json's "events", or in the
 // designer (Configure UI → Flows → a step → Events). A screen naming a function
 // nobody registered is refused when it is published, so register first.
 //
@@ -23,7 +23,7 @@
 var { register } = require('@xeplr/actions');
 
 // register({
-//   name: 'candidate_emailBeforeSave',
+//   name: 'interview_inviteBeforeSave',
 //   event: 'beforeSave',
 //   description: 'What it checks or changes, in one sentence — the designer shows it.',
 //   execute: function(ctx) {

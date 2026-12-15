@@ -37,17 +37,19 @@ module.exports = {
     require('./interview_question/interview-question-list.screen.json'),
     require('./candidate/candidate-edit.screen.json'),
     require('./candidate/candidate-list.screen.json'),
-    // The candidate's page: tabs, details, mail, result (opens candidate_edit to edit).
-    require('./candidate/candidate-view.screen.json'),
-    // A candidate's own details, sent from their interview link before it
-    // starts (routes/candidateForm.js), and shown on the candidate's page.
-    require('./candidate_profile/candidate-profile-edit.screen.json'),
-    require('./candidate_profile/candidate-profile-list.screen.json'),
-    // A candidate's email history, shown on the candidate's page.
-    require('./candidate_email/candidate-email-edit.screen.json'),
-    require('./candidate_email/candidate-email-list.screen.json'),
-    // (not used: Additional questions is a field on the candidate form) require('./candidate_question/candidate-question-edit.screen.json'),
-    // (not used: Additional questions is a field on the candidate form) require('./candidate_question/candidate-question-list.screen.json'),
+    // An interview sent to many candidates at once (2026-12-15): each gets a
+    // private link and the invitation mail (interview-rollout.functions.js).
+    require('./interview_rollout/interview-rollout-edit.screen.json'),
+    require('./interview_rollout/interview-rollout-list.screen.json'),
+    require('./interview_rollout/interview-rollout-view.screen.json'),
+    // A candidate's result, given after watching the video (the rollout's Results tab).
+    // require('./candidate_result/candidate-result.screen.json'),
+    // Rounds (2026-12-15): each interview sent to a candidate is an INVITE with its
+    // own link, video and result; a candidate keeps every round. The view is the
+    // popup a round opens in (the candidate's Interviews list, a rollout's Results).
+    require('./interview_invite/interview-invite-edit.screen.json'),
+    require('./interview_invite/interview-invite-list.screen.json'),
+    require('./interview_invite/interview-invite-view.screen.json'),
     require('./interview_session/interview-session.screen.json'),
     // The company's people: recruiters and company admins (CompanyAdmin only).
     require('./team_member/team-member-edit.screen.json'),
@@ -62,9 +64,8 @@ module.exports = {
     require('./interview/interview.model'),
     require('./interview_question/interview-question.model'),
     require('./candidate/candidate.model'),
-    require('./candidate_profile/candidate-profile.model'),
-    require('./candidate_email/candidate-email.model'),
-    // (not used: Additional questions is a field on the candidate form) require('./candidate_question/candidate-question.model'),
+    require('./interview_rollout/interview-rollout.model'),
+    require('./interview_invite/interview-invite.model'),
     require('./team_member/team-member.model')
   ]
 };

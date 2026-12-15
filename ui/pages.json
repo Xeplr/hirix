@@ -39,6 +39,23 @@
       "screen": "candidate_edit"
     },
     {
+      "path": "/candidates/:id",
+      "screen": "candidate_edit"
+    },
+    {
+      "path": "/interview-rollouts",
+      "menu": "Interview rollouts",
+      "screen": "interview_rollout_list"
+    },
+    {
+      "path": "/interview-rollouts/new",
+      "screen": "interview_rollout_edit"
+    },
+    {
+      "path": "/interview-rollouts/:id",
+      "screen": "interview_rollout_view"
+    },
+    {
       "path": "/team",
       "menu": "Team",
       "screen": "team_member_list"
@@ -103,10 +120,6 @@
     {
       "path": "/configure/forms/:form/design/:part",
       "reason": "The form designer is a tool for building, used on a computer."
-    },
-    {
-      "path": "/candidates/:id",
-      "reason": "The candidate page is drawn by hand to match the agreed design (header strip, Send / Resend Mail and Result forms on the page). Its data and buttons are xeplr screen candidate_view; a new candidate still uses the candidate_edit form."
     }
   ]
 }

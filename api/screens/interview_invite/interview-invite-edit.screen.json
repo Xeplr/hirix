@@ -1,0 +1,444 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "interview_invite_edit",
+  "name": "Add / edit interview invite",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "nodes": [
+    {
+      "id": "label",
+      "type": "label",
+      "x": 0.04,
+      "y": 0.04,
+      "w": 0.92,
+      "h": 0.07,
+      "z": 1,
+      "props": {
+        "text": "Add / edit interview invite",
+        "variant": "heading"
+      }
+    },
+    {
+      "id": "candidateId",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 0.15,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 2,
+      "props": {
+        "label": "Candidate",
+        "placeholder": "Select…",
+        "data": {
+          "source": "table",
+          "table": "candidates"
+        },
+        "name": "candidateId",
+        "required": true
+      }
+    },
+    {
+      "id": "interviewId",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 0.27,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 3,
+      "props": {
+        "label": "Interview",
+        "placeholder": "Select…",
+        "data": {
+          "source": "table",
+          "table": "interviews"
+        },
+        "name": "interviewId",
+        "required": true
+      }
+    },
+    {
+      "id": "rolloutId",
+      "type": "text",
+      "x": 0.04,
+      "y": 0.39,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 4,
+      "props": {
+        "label": "Rollout",
+        "name": "rolloutId",
+        "hidden": true
+      }
+    },
+    {
+      "id": "additionalQuestions",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 0.51,
+      "w": 0.92,
+      "h": 0.18,
+      "z": 5,
+      "props": {
+        "label": "Additional questions",
+        "name": "additionalQuestions",
+        "hidden": true,
+        "validation": {
+          "maxLength": 4000
+        }
+      }
+    },
+    {
+      "id": "status",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 0.73,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 6,
+      "props": {
+        "label": "Status",
+        "placeholder": "Select…",
+        "data": {
+          "source": "static",
+          "options": [
+            {
+              "id": "invited",
+              "name": "Invited"
+            },
+            {
+              "id": "started",
+              "name": "Recording"
+            },
+            {
+              "id": "completed",
+              "name": "Completed"
+            },
+            {
+              "id": "ended_early",
+              "name": "Ended early"
+            },
+            {
+              "id": "expired",
+              "name": "Link expired"
+            }
+          ]
+        },
+        "name": "status",
+        "hidden": true
+      }
+    },
+    {
+      "id": "storageStatus",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 0.85,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 7,
+      "props": {
+        "label": "Recording",
+        "placeholder": "Select…",
+        "data": {
+          "source": "static",
+          "options": [
+            {
+              "id": "none",
+              "name": "—"
+            },
+            {
+              "id": "pending",
+              "name": "Waiting to send"
+            },
+            {
+              "id": "sending",
+              "name": "Sending"
+            },
+            {
+              "id": "stored",
+              "name": "Stored"
+            },
+            {
+              "id": "failed",
+              "name": "Failed — retry"
+            }
+          ]
+        },
+        "name": "storageStatus",
+        "hidden": true
+      }
+    },
+    {
+      "id": "token",
+      "type": "text",
+      "x": 0.04,
+      "y": 0.97,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 8,
+      "props": {
+        "label": "Token",
+        "name": "token",
+        "hidden": true,
+        "validation": {
+          "maxLength": 64
+        }
+      }
+    },
+    {
+      "id": "expiresAt",
+      "type": "datetime",
+      "x": 0.04,
+      "y": 1.09,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 9,
+      "props": {
+        "label": "Link expires at",
+        "name": "expiresAt",
+        "hidden": true
+      }
+    },
+    {
+      "id": "startedAt",
+      "type": "datetime",
+      "x": 0.04,
+      "y": 1.21,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 10,
+      "props": {
+        "label": "Started at",
+        "name": "startedAt",
+        "hidden": true
+      }
+    },
+    {
+      "id": "finishedAt",
+      "type": "datetime",
+      "x": 0.04,
+      "y": 1.33,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 11,
+      "props": {
+        "label": "Finished at",
+        "name": "finishedAt",
+        "hidden": true
+      }
+    },
+    {
+      "id": "endedBy",
+      "type": "text",
+      "x": 0.04,
+      "y": 1.45,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 12,
+      "props": {
+        "label": "Ended by",
+        "name": "endedBy",
+        "hidden": true,
+        "validation": {
+          "maxLength": 30
+        }
+      }
+    },
+    {
+      "id": "durationSeconds",
+      "type": "number",
+      "x": 0.04,
+      "y": 1.57,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 13,
+      "props": {
+        "label": "Length (seconds)",
+        "name": "durationSeconds",
+        "hidden": true,
+        "validation": {
+          "integer": true,
+          "min": 0
+        }
+      }
+    },
+    {
+      "id": "flags",
+      "type": "number",
+      "x": 0.04,
+      "y": 1.69,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 14,
+      "props": {
+        "label": "Flags",
+        "name": "flags",
+        "hidden": true,
+        "validation": {
+          "integer": true,
+          "min": 0
+        }
+      }
+    },
+    {
+      "id": "mimeType",
+      "type": "text",
+      "x": 0.04,
+      "y": 1.81,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 15,
+      "props": {
+        "label": "Video format",
+        "name": "mimeType",
+        "hidden": true,
+        "validation": {
+          "maxLength": 80
+        }
+      }
+    },
+    {
+      "id": "chunks",
+      "type": "number",
+      "x": 0.04,
+      "y": 1.93,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 16,
+      "props": {
+        "label": "Pieces",
+        "name": "chunks",
+        "hidden": true,
+        "validation": {
+          "integer": true,
+          "min": 0
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "type": "number",
+      "x": 0.04,
+      "y": 2.05,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 17,
+      "props": {
+        "label": "Bytes",
+        "name": "bytes",
+        "hidden": true
+      }
+    },
+    {
+      "id": "recordingPath",
+      "type": "text",
+      "x": 0.04,
+      "y": 2.17,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 18,
+      "props": {
+        "label": "Local copy",
+        "name": "recordingPath",
+        "hidden": true,
+        "validation": {
+          "maxLength": 255
+        }
+      }
+    },
+    {
+      "id": "storedAt",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 2.29,
+      "w": 0.92,
+      "h": 0.18,
+      "z": 19,
+      "props": {
+        "label": "Stored at",
+        "name": "storedAt",
+        "hidden": true,
+        "validation": {
+          "maxLength": 1000
+        }
+      }
+    },
+    {
+      "id": "storageError",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 2.51,
+      "w": 0.92,
+      "h": 0.18,
+      "z": 20,
+      "props": {
+        "label": "Storage error",
+        "name": "storageError",
+        "hidden": true,
+        "validation": {
+          "maxLength": 1000
+        }
+      }
+    },
+    {
+      "id": "result",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 2.73,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 21,
+      "props": {
+        "label": "Result",
+        "placeholder": "Select…",
+        "data": {
+          "source": "static",
+          "options": [
+            {
+              "id": "pending",
+              "name": "Pending"
+            },
+            {
+              "id": "selected",
+              "name": "Selected"
+            },
+            {
+              "id": "rejected",
+              "name": "Rejected"
+            },
+            {
+              "id": "on_hold",
+              "name": "On hold"
+            },
+            {
+              "id": "next_round",
+              "name": "Next round"
+            }
+          ]
+        },
+        "name": "result",
+        "hidden": true,
+        "default": "pending"
+      }
+    },
+    {
+      "id": "feedback",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 2.85,
+      "w": 0.92,
+      "h": 0.18,
+      "z": 22,
+      "props": {
+        "label": "Feedback",
+        "name": "feedback",
+        "hidden": true,
+        "validation": {
+          "maxLength": 4000
+        }
+      }
+    }
+  ],
+  "source": "interview_invites"
+}
