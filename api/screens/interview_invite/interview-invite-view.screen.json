@@ -1,0 +1,261 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "interview_invite_view",
+  "name": "Interview round",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "layout": "flow",
+  "nodes": [
+    {
+      "id": "details",
+      "type": "details",
+      "x": 0.04,
+      "y": 0.04,
+      "w": 0.92,
+      "h": 0.4,
+      "z": 1,
+      "props": {
+        "title": "",
+        "detailsFrom": "candidateResultDetails",
+        "columns": 1
+      }
+    },
+    {
+      "id": "result",
+      "type": "buttons",
+      "x": 0.04,
+      "y": 0.46,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 2,
+      "props": {
+        "title": "",
+        "buttons": [
+          {
+            "id": "result_selected",
+            "label": "Selected",
+            "action": "setCandidateResult",
+            "params": {
+              "result": "selected"
+            },
+            "variant": "default",
+            "ask": {
+              "title": "Mark as “Selected”?",
+              "note": "Feedback (optional)"
+            },
+            "pressedWhen": [
+              {
+                "field": "result",
+                "op": "eq",
+                "value": "selected"
+              }
+            ],
+            "disabledWhen": [
+              {
+                "field": "result",
+                "op": "eq",
+                "value": "selected"
+              }
+            ],
+            "when": [
+              {
+                "field": "status",
+                "op": "neq",
+                "value": "invited"
+              },
+              {
+                "field": "status",
+                "op": "neq",
+                "value": "started"
+              }
+            ]
+          },
+          {
+            "id": "result_next_round",
+            "label": "Next round",
+            "action": "setCandidateResult",
+            "params": {
+              "result": "next_round"
+            },
+            "variant": "default",
+            "ask": {
+              "title": "Mark as “Next round”?",
+              "note": "Feedback (optional)"
+            },
+            "pressedWhen": [
+              {
+                "field": "result",
+                "op": "eq",
+                "value": "next_round"
+              }
+            ],
+            "disabledWhen": [
+              {
+                "field": "result",
+                "op": "eq",
+                "value": "next_round"
+              }
+            ],
+            "when": [
+              {
+                "field": "status",
+                "op": "neq",
+                "value": "invited"
+              },
+              {
+                "field": "status",
+                "op": "neq",
+                "value": "started"
+              }
+            ]
+          },
+          {
+            "id": "result_on_hold",
+            "label": "On hold",
+            "action": "setCandidateResult",
+            "params": {
+              "result": "on_hold"
+            },
+            "variant": "default",
+            "ask": {
+              "title": "Mark as “On hold”?",
+              "note": "Feedback (optional)"
+            },
+            "pressedWhen": [
+              {
+                "field": "result",
+                "op": "eq",
+                "value": "on_hold"
+              }
+            ],
+            "disabledWhen": [
+              {
+                "field": "result",
+                "op": "eq",
+                "value": "on_hold"
+              }
+            ],
+            "when": [
+              {
+                "field": "status",
+                "op": "neq",
+                "value": "invited"
+              },
+              {
+                "field": "status",
+                "op": "neq",
+                "value": "started"
+              }
+            ]
+          },
+          {
+            "id": "result_rejected",
+            "label": "Rejected",
+            "action": "setCandidateResult",
+            "params": {
+              "result": "rejected"
+            },
+            "variant": "default",
+            "ask": {
+              "title": "Mark as “Rejected”?",
+              "note": "Feedback (optional)"
+            },
+            "pressedWhen": [
+              {
+                "field": "result",
+                "op": "eq",
+                "value": "rejected"
+              }
+            ],
+            "disabledWhen": [
+              {
+                "field": "result",
+                "op": "eq",
+                "value": "rejected"
+              }
+            ],
+            "when": [
+              {
+                "field": "status",
+                "op": "neq",
+                "value": "invited"
+              },
+              {
+                "field": "status",
+                "op": "neq",
+                "value": "started"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "actions",
+      "type": "buttons",
+      "x": 0.04,
+      "y": 0.56,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 3,
+      "props": {
+        "buttons": [
+          {
+            "id": "sendAgain",
+            "label": "Send the recording again",
+            "action": "candidateAction",
+            "params": {
+              "do": "retry_upload"
+            },
+            "when": [
+              {
+                "field": "storageStatus",
+                "op": "eq",
+                "value": "failed"
+              }
+            ],
+            "variant": "primary"
+          },
+          {
+            "id": "newLink",
+            "label": "Another attempt (new round)",
+            "action": "candidateAction",
+            "params": {
+              "do": "new_link"
+            },
+            "ask": {
+              "title": "Give this candidate another attempt?",
+              "message": "A new round is made with its own link. This one — its video and result — stays as it is.",
+              "note": "Why (optional, kept in the timeline)"
+            },
+            "disabledWhen": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "started"
+              }
+            ]
+          }
+        ],
+        "title": ""
+      }
+    },
+    {
+      "id": "timeline",
+      "type": "feed",
+      "x": 0.04,
+      "y": 0.66,
+      "w": 0.92,
+      "h": 0.3,
+      "z": 4,
+      "props": {
+        "title": "Timeline",
+        "order": "newest",
+        "entriesFrom": "candidateTimeline"
+      }
+    }
+  ],
+  "source": "interview_invites"
+}

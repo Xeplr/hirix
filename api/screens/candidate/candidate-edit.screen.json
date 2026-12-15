@@ -96,7 +96,7 @@
           "table": "interviews"
         },
         "name": "interviewId",
-        "required": true
+        "hidden": true
       }
     },
     {
@@ -408,82 +408,149 @@
       }
     },
     {
-      "id": "interview",
-      "type": "details",
+      "id": "result",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 2.1,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 41,
+      "props": {
+        "label": "Result",
+        "placeholder": "Select…",
+        "data": {
+          "source": "static",
+          "options": [
+            {
+              "id": "pending",
+              "name": "Pending"
+            },
+            {
+              "id": "selected",
+              "name": "Selected"
+            },
+            {
+              "id": "rejected",
+              "name": "Rejected"
+            },
+            {
+              "id": "on_hold",
+              "name": "On hold"
+            },
+            {
+              "id": "next_round",
+              "name": "Next round"
+            }
+          ]
+        },
+        "default": "pending",
+        "name": "result",
+        "hidden": true
+      }
+    },
+    {
+      "id": "feedback",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 2.2,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 42,
+      "props": {
+        "label": "Feedback",
+        "placeholder": "Your evaluation of the answers",
+        "validation": {
+          "maxLength": 4000
+        },
+        "name": "feedback",
+        "hidden": true
+      }
+    },
+    {
+      "id": "additionalQuestions",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 2.4000000000000004,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 44,
+      "props": {
+        "label": "Additional questions",
+        "placeholder": "Questions for this candidate only, one per line",
+        "validation": {
+          "maxLength": 4000
+        },
+        "name": "additionalQuestions",
+        "hidden": true
+      }
+    },
+    {
+      "id": "rolloutId",
+      "type": "text",
+      "x": 0.04,
+      "y": 2.5000000000000004,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 60,
+      "props": {
+        "label": "Rollout",
+        "name": "rolloutId",
+        "hidden": true
+      }
+    },
+    {
+      "id": "rounds",
+      "type": "list",
       "x": 0.04,
       "y": 0.6,
       "w": 0.92,
-      "h": 0.3,
+      "h": 0.4,
       "z": 22,
       "props": {
-        "title": "",
-        "columns": 2,
-        "detailsFrom": "candidateInterview",
-        "empty": "Save the candidate to get their interview link."
-      }
-    },
-    {
-      "id": "actions",
-      "type": "buttons",
-      "x": 0.04,
-      "y": 0.93,
-      "w": 0.92,
-      "h": 0.08,
-      "z": 23,
-      "props": {
-        "buttons": [
+        "title": "Interviews",
+        "pageSize": 20,
+        "actions": [],
+        "rowsFrom": "candidateRounds",
+        "editScreen": "interview_invite_view",
+        "openIn": "popup",
+        "rowOpen": true,
+        "columns": [
           {
-            "id": "sendAgain",
-            "label": "Send the recording again",
-            "action": "candidateAction",
-            "params": {
-              "do": "retry_upload"
-            },
-            "when": [
-              {
-                "field": "storageStatus",
-                "op": "eq",
-                "value": "failed"
-              }
-            ],
-            "variant": "primary"
+            "field": "round",
+            "label": "Round",
+            "text": "roundText"
           },
           {
-            "id": "newLink",
-            "label": "New link — another attempt",
-            "action": "candidateAction",
-            "params": {
-              "do": "new_link"
-            },
-            "ask": {
-              "title": "Give this candidate another attempt?",
-              "message": "Their current link stops working. A recording already made is kept where it is stored.",
-              "note": "Why (optional, kept in the timeline)"
-            },
-            "disabledWhen": [
-              {
-                "field": "status",
-                "op": "eq",
-                "value": "started"
-              }
-            ]
+            "field": "interview",
+            "label": "Interview"
+          },
+          {
+            "field": "sentAt",
+            "label": "Sent on",
+            "text": "sentText"
+          },
+          {
+            "field": "status",
+            "label": "Status",
+            "text": "statusText",
+            "toneFrom": "statusTone"
+          },
+          {
+            "field": "video",
+            "label": "Interview video",
+            "text": "videoText",
+            "toneFrom": "videoTone",
+            "display": "chip",
+            "sortable": false
+          },
+          {
+            "field": "result",
+            "label": "Result",
+            "text": "resultText",
+            "toneFrom": "resultTone"
           }
         ],
-        "title": ""
-      }
-    },
-    {
-      "id": "timeline",
-      "type": "feed",
-      "x": 0.04,
-      "y": 1.04,
-      "w": 0.92,
-      "h": 0.4,
-      "z": 24,
-      "props": {
-        "title": "Timeline",
-        "order": "newest",
-        "entriesFrom": "candidateTimeline"
+        "empty": "Not sent any interview yet — send one from Interview rollouts."
       }
     }
   ],

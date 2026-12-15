@@ -43,6 +43,19 @@
       "screen": "candidate_edit"
     },
     {
+      "path": "/interview-rollouts",
+      "menu": "Interview rollouts",
+      "screen": "interview_rollout_list"
+    },
+    {
+      "path": "/interview-rollouts/new",
+      "screen": "interview_rollout_edit"
+    },
+    {
+      "path": "/interview-rollouts/:id",
+      "screen": "interview_rollout_view"
+    },
+    {
       "path": "/team",
       "menu": "Team",
       "screen": "team_member_list"

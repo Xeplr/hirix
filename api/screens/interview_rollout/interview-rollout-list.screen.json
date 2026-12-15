@@ -1,0 +1,66 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "interview_rollout_list",
+  "name": "Interview rollouts",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "nodes": [
+    {
+      "id": "list",
+      "type": "list",
+      "x": 0.04,
+      "y": 0.04,
+      "w": 0.92,
+      "h": 0.8,
+      "z": 1,
+      "props": {
+        "title": "Interview rollouts",
+        "pageSize": 10,
+        "actions": [
+          "new"
+        ],
+        "openIn": "page",
+        "editScreen": "interview_rollout_view",
+        "newScreen": "interview_rollout_edit",
+        "columns": [
+          {
+            "field": "interviewId",
+            "label": "Interview",
+            "text": "interviewText"
+          },
+          {
+            "field": "sentAt",
+            "label": "Sent on",
+            "text": "sentAtText"
+          },
+          {
+            "field": "sentCount",
+            "label": "Sent",
+            "text": "sentText",
+            "toneFrom": "sentTone"
+          },
+          {
+            "field": "doneCount",
+            "label": "Finished",
+            "text": "doneText"
+          },
+          {
+            "field": "waiting",
+            "label": "Still to do",
+            "text": "waitingText",
+            "sortable": false
+          }
+        ],
+        "rowsFrom": "rolloutRows",
+        "rowOpen": true,
+        "search": {
+          "placeholder": "Search by interview"
+        },
+        "empty": "Nothing sent yet — press + New to send an interview to candidates."
+      }
+    }
+  ],
+  "source": "interview_rollouts"
+}

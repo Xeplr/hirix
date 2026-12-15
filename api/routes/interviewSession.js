@@ -82,7 +82,8 @@ router.get('/:token', async function(req, res) {
   try {
     var s = await load(req);
     if (s.state !== 'open') throw refused(s.state);
-    var questions = await interviews.questionsOf(s.interview.id);
+    // var questions = await interviews.questionsOf(s.interview.id);
+    var questions = await interviews.questionsOf(s.interview.id, s.candidate);   // + the candidate's extra questions (rollout)
     if (!questions.length) { var e = interviews.httpError(409, 'This interview has no questions yet. Contact the person who sent you the link.', 'NO_QUESTIONS'); e.fatal = true; throw e; }
     res.json({
       who: s.candidate.name,

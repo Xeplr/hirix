@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { FactoryScreen, FactoryHooks } from '@xeplr/ui-factory'
 import { factory } from '../api/factory.js'
-import RecordingPlayer from './RecordingPlayer.jsx'
+// import RecordingPlayer from './RecordingPlayer.jsx'
 
 // ── WHAT THE TASK SCREENS DO IN THE BROWSER ──────────────────────────────
 // Every method runs the default (super). Change the ones you need; leave the
@@ -106,7 +106,8 @@ export default function EditCandidate({ record }) {
   const candidateId = (rec && rec.id) || (id !== 'new' ? id : null)
   return (
     <>
-      {candidateId ? <RecordingPlayer candidateId={candidateId} /> : null}
+      {/* {candidateId ? <RecordingPlayer candidateId={candidateId} /> : null} */}
+      {/* Rounds (2026-12-15): each round's video plays in its own popup (details kind "video"), from the Interviews list. */}
       <FactoryScreen
         document={screen}
         record={rec}

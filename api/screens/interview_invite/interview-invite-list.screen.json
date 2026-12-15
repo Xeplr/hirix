@@ -1,0 +1,50 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "interview_invite_list",
+  "name": "Interview invites",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "nodes": [
+    {
+      "id": "list",
+      "type": "list",
+      "x": 0.04,
+      "y": 0.04,
+      "w": 0.92,
+      "h": 0.8,
+      "z": 1,
+      "props": {
+        "title": "Interview invites",
+        "pageSize": 10,
+        "actions": [
+          "new",
+          "edit",
+          "delete"
+        ],
+        "openIn": "popup",
+        "editScreen": "interview_invite_edit",
+        "columns": [
+          {
+            "field": "candidateId",
+            "label": "Candidate"
+          },
+          {
+            "field": "interviewId",
+            "label": "Interview"
+          },
+          {
+            "field": "status",
+            "label": "Status"
+          },
+          {
+            "field": "result",
+            "label": "Result"
+          }
+        ]
+      }
+    }
+  ],
+  "source": "interview_invites"
+}

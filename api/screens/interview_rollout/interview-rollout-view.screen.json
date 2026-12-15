@@ -1,0 +1,105 @@
+{
+  "kind": "xeplr-screen",
+  "version": 1,
+  "id": "interview_rollout_view",
+  "name": "Interview rollout",
+  "units": "fraction",
+  "aspect": 1,
+  "width": 800,
+  "layout": "flow",
+  "nodes": [
+    {
+      "id": "tabs",
+      "type": "stepper",
+      "x": 0.04,
+      "y": 0.02,
+      "w": 0.92,
+      "h": 0.07,
+      "z": 1,
+      "props": {
+        "steps": [
+          {
+            "key": "details",
+            "label": "Details"
+          },
+          {
+            "key": "results",
+            "label": "Results"
+          }
+        ],
+        "display": "tabs"
+      }
+    },
+    {
+      "id": "details",
+      "type": "details",
+      "x": 0.04,
+      "y": 0.1,
+      "w": 0.92,
+      "h": 0.6,
+      "z": 2,
+      "props": {
+        "title": "",
+        "detailsFrom": "rolloutDetails",
+        "columns": 1
+      },
+      "step": {
+        "of": "tabs",
+        "index": 0
+      }
+    },
+    {
+      "id": "results",
+      "type": "list",
+      "x": 0.04,
+      "y": 0.1,
+      "w": 0.92,
+      "h": 0.6,
+      "z": 3,
+      "step": {
+        "of": "tabs",
+        "index": 1
+      },
+      "props": {
+        "title": "Candidates",
+        "pageSize": 20,
+        "actions": [],
+        "rowsFrom": "rolloutCandidates",
+        "editScreen": "interview_invite_view",
+        "openIn": "popup",
+        "rowOpen": true,
+        "search": {
+          "placeholder": "Search by name or email"
+        },
+        "columns": [
+          {
+            "field": "name",
+            "label": "Candidate",
+            "sub": "email"
+          },
+          {
+            "field": "status",
+            "label": "Interview",
+            "text": "statusText"
+          },
+          {
+            "field": "video",
+            "label": "Interview video",
+            "text": "videoText",
+            "toneFrom": "videoTone",
+            "display": "chip",
+            "sortable": false
+          },
+          {
+            "field": "result",
+            "label": "Result",
+            "text": "resultText",
+            "toneFrom": "resultTone"
+          }
+        ],
+        "empty": "No candidates in this rollout."
+      }
+    }
+  ],
+  "source": "interview_rollouts"
+}

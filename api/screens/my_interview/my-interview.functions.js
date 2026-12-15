@@ -32,14 +32,25 @@ register({
     var email = String((ctx.user && ctx.user.email) || '').trim().toLowerCase();
     if (!email) return { rows: [], counts: { open: 0, all: 0 } };
     var k = ctx.knex;
-    var found = await k('candidates as c')
-      .join('interviews as i', 'i.id', 'c.interviewId')
-      .leftJoin('companies as co', 'co.id', 'c.mtId1')
+//     var found = await k('candidates as c')
+//       .join('interviews as i', 'i.id', 'c.interviewId')
+//       .leftJoin('companies as co', 'co.id', 'c.mtId1')
+//       .whereRaw('lower(c.email) = ?', [email])
+//       .where('c.isActive', true)
+//       .orderBy('c.recordCreatedDate', 'desc')
+//       .limit(200)
+//       .select('c.id', 'c.token', 'c.status', 'c.expiresAt', 'i.name as interview', 'i.status as interviewStatus', 'co.name as company');
+    // Every round sent to this email (interview_invites), each with its own link.
+    var found = await k('interview_invites as v')
+      .join('candidates as c', function() { this.on('c.id', 'v.candidateId').andOn('c.mtId1', 'v.mtId1'); })
+      .join('interviews as i', 'i.id', 'v.interviewId')
+      .leftJoin('companies as co', 'co.id', 'v.mtId1')
       .whereRaw('lower(c.email) = ?', [email])
+      .where('v.isActive', true)
       .where('c.isActive', true)
-      .orderBy('c.recordCreatedDate', 'desc')
+      .orderBy('v.recordCreatedDate', 'desc')
       .limit(200)
-      .select('c.id', 'c.token', 'c.status', 'c.expiresAt', 'i.name as interview', 'i.status as interviewStatus', 'co.name as company');
+      .select('v.id', 'v.token', 'v.status', 'v.expiresAt', 'i.name as interview', 'i.status as interviewStatus', 'co.name as company');
     var all = found.map(function(r) {
       var state = interviews.linkState({ status: r.status, expiresAt: r.expiresAt }, { status: r.interviewStatus });
       var s = STATE[state] || STATE.closed;

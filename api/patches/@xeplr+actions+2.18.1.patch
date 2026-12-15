@@ -361,10 +361,10 @@ index 0000000..7cccda9
 +  return res;
 +}
 diff --git a/node_modules/@xeplr/actions/lib/builtins/index.js b/node_modules/@xeplr/actions/lib/builtins/index.js
-index dc5848e..144c58a 100644
+index 9287251..dcdf487 100644
 --- a/node_modules/@xeplr/actions/lib/builtins/index.js
 +++ b/node_modules/@xeplr/actions/lib/builtins/index.js
-@@ -89,6 +89,10 @@ module.exports = {
+@@ -90,6 +90,10 @@ module.exports = {
    // One file to a folder of a Google Workspace shared drive (service account
    // key), resumable, in pieces. No peers: Node's fetch and crypto.
    driveUpload:  require('./file/drive-upload'),
@@ -372,6 +372,6 @@ index dc5848e..144c58a 100644
 +  // (OAuth refresh token, scope drive.file — a personal Gmail works, no key
 +  // file, no shared drive); private, resumable, in pieces. No peers.
 +  drivePersonalUpload: require('./file/drive-personal-upload'),
+   videoCompress: require('./file/video-compress'),
    // A folder of the tenant's own data folder to one .tar.gz backup file (tar,
    // no shell; its backups/ and tmp/ always left out).
-   folderArchive: require('./file/archive'),

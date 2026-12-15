@@ -5,7 +5,7 @@
   "name": "Candidates",
   "units": "fraction",
   "aspect": 1,
-  "width": 800,
+  "width": 1000,
   "nodes": [
     {
       "id": "list",
@@ -35,6 +35,10 @@
             "label": "Email"
           },
           {
+            "field": "notes",
+            "label": "Notes"
+          },
+          {
             "field": "interviewId",
             "label": "Interview"
           },
@@ -45,6 +49,10 @@
           {
             "field": "storageStatus",
             "label": "Recording"
+          },
+          {
+            "field": "result",
+            "label": "Result"
           }
         ]
       }

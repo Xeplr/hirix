@@ -1,0 +1,240 @@
+{
+  "entity": "interview_invite",
+  "columns": 1,
+  "openIn": "popup",
+  "fields": [
+    {
+      "label": "Candidate",
+      "name": "candidateId",
+      "type": "dropdown",
+      "table": "candidates",
+      "required": true
+    },
+    {
+      "label": "Interview",
+      "name": "interviewId",
+      "type": "dropdown",
+      "table": "interviews",
+      "required": true
+    },
+    {
+      "label": "Rollout",
+      "name": "rolloutId",
+      "type": "text",
+      "hidden": true
+    },
+    {
+      "label": "Additional questions",
+      "name": "additionalQuestions",
+      "type": "textarea",
+      "validation": {
+        "maxLength": 4000
+      },
+      "hidden": true
+    },
+    {
+      "label": "Status",
+      "type": "dropdown",
+      "hidden": true,
+      "options": [
+        {
+          "id": "invited",
+          "name": "Invited"
+        },
+        {
+          "id": "started",
+          "name": "Recording"
+        },
+        {
+          "id": "completed",
+          "name": "Completed"
+        },
+        {
+          "id": "ended_early",
+          "name": "Ended early"
+        },
+        {
+          "id": "expired",
+          "name": "Link expired"
+        }
+      ],
+      "name": "status"
+    },
+    {
+      "label": "Recording",
+      "name": "storageStatus",
+      "type": "dropdown",
+      "hidden": true,
+      "options": [
+        {
+          "id": "none",
+          "name": "—"
+        },
+        {
+          "id": "pending",
+          "name": "Waiting to send"
+        },
+        {
+          "id": "sending",
+          "name": "Sending"
+        },
+        {
+          "id": "stored",
+          "name": "Stored"
+        },
+        {
+          "id": "failed",
+          "name": "Failed — retry"
+        }
+      ]
+    },
+    {
+      "label": "Token",
+      "hidden": true,
+      "validation": {
+        "maxLength": 64
+      },
+      "name": "token"
+    },
+    {
+      "label": "Link expires at",
+      "name": "expiresAt",
+      "type": "datetime",
+      "hidden": true
+    },
+    {
+      "label": "Started at",
+      "name": "startedAt",
+      "type": "datetime",
+      "hidden": true
+    },
+    {
+      "label": "Finished at",
+      "name": "finishedAt",
+      "type": "datetime",
+      "hidden": true
+    },
+    {
+      "label": "Ended by",
+      "name": "endedBy",
+      "hidden": true,
+      "validation": {
+        "maxLength": 30
+      }
+    },
+    {
+      "label": "Length (seconds)",
+      "name": "durationSeconds",
+      "type": "number",
+      "hidden": true,
+      "validation": {
+        "integer": true,
+        "min": 0
+      }
+    },
+    {
+      "label": "Flags",
+      "type": "number",
+      "hidden": true,
+      "validation": {
+        "integer": true,
+        "min": 0
+      },
+      "name": "flags"
+    },
+    {
+      "label": "Video format",
+      "name": "mimeType",
+      "hidden": true,
+      "validation": {
+        "maxLength": 80
+      }
+    },
+    {
+      "label": "Pieces",
+      "name": "chunks",
+      "type": "number",
+      "hidden": true,
+      "validation": {
+        "integer": true,
+        "min": 0
+      }
+    },
+    {
+      "label": "Bytes",
+      "type": "number",
+      "hidden": true,
+      "name": "bytes"
+    },
+    {
+      "label": "Local copy",
+      "name": "recordingPath",
+      "hidden": true,
+      "validation": {
+        "maxLength": 255
+      }
+    },
+    {
+      "label": "Stored at",
+      "name": "storedAt",
+      "type": "textarea",
+      "hidden": true,
+      "validation": {
+        "maxLength": 1000
+      }
+    },
+    {
+      "label": "Storage error",
+      "name": "storageError",
+      "type": "textarea",
+      "hidden": true,
+      "validation": {
+        "maxLength": 1000
+      }
+    },
+    {
+      "label": "Result",
+      "name": "result",
+      "type": "dropdown",
+      "options": [
+        {
+          "id": "pending",
+          "name": "Pending"
+        },
+        {
+          "id": "selected",
+          "name": "Selected"
+        },
+        {
+          "id": "rejected",
+          "name": "Rejected"
+        },
+        {
+          "id": "on_hold",
+          "name": "On hold"
+        },
+        {
+          "id": "next_round",
+          "name": "Next round"
+        }
+      ],
+      "default": "pending",
+      "hidden": true
+    },
+    {
+      "label": "Feedback",
+      "name": "feedback",
+      "type": "textarea",
+      "validation": {
+        "maxLength": 4000
+      },
+      "hidden": true
+    }
+  ],
+  "listColumns": [
+    "candidateId",
+    "interviewId",
+    "status",
+    "result"
+  ]
+}

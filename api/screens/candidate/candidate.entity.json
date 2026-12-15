@@ -24,7 +24,7 @@
       "name": "interviewId",
       "type": "dropdown",
       "table": "interviews",
-      "required": true
+      "hidden": true
     },
     {
       "label": "Notes",
@@ -68,7 +68,7 @@
       "options": [
         {
           "id": "none",
-          "name": "\u2014"
+          "name": "—"
         },
         {
           "id": "pending",
@@ -84,7 +84,7 @@
         },
         {
           "id": "failed",
-          "name": "Failed \u2014 retry"
+          "name": "Failed — retry"
         }
       ]
     },
@@ -188,6 +188,59 @@
       "validation": {
         "maxLength": 1000
       }
+    },
+    {
+      "label": "Result",
+      "name": "result",
+      "type": "dropdown",
+      "options": [
+        {
+          "id": "pending",
+          "name": "Pending"
+        },
+        {
+          "id": "selected",
+          "name": "Selected"
+        },
+        {
+          "id": "rejected",
+          "name": "Rejected"
+        },
+        {
+          "id": "on_hold",
+          "name": "On hold"
+        },
+        {
+          "id": "next_round",
+          "name": "Next round"
+        }
+      ],
+      "default": "pending",
+      "hidden": true
+    },
+    {
+      "label": "Feedback",
+      "name": "feedback",
+      "type": "textarea",
+      "validation": {
+        "maxLength": 4000
+      },
+      "hidden": true
+    },
+    {
+      "label": "Additional questions",
+      "name": "additionalQuestions",
+      "type": "textarea",
+      "validation": {
+        "maxLength": 4000
+      },
+      "hidden": true
+    },
+    {
+      "label": "Rollout",
+      "name": "rolloutId",
+      "type": "text",
+      "hidden": true
     }
   ],
   "listColumns": [

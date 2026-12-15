@@ -12,8 +12,12 @@ var interviews = require('../../interviews');
 
 // Written by the server only — the recorder, the storage, these functions.
 // The form loads them (hidden) and sends them back; a save never changes them.
+// var SERVER_FIELDS = ['status', 'storageStatus', 'token', 'expiresAt', 'startedAt', 'finishedAt', 'endedBy', 'durationSeconds',
+//   'flags', 'mimeType', 'chunks', 'bytes', 'recordingPath', 'storedAt', 'storageError'];
+// 2026-12-15 (rollout): the Interview Rollout sets rolloutId and the extra
+// questions (additionalQuestions); the candidate form never changes them.
 var SERVER_FIELDS = ['status', 'storageStatus', 'token', 'expiresAt', 'startedAt', 'finishedAt', 'endedBy', 'durationSeconds',
-  'flags', 'mimeType', 'chunks', 'bytes', 'recordingPath', 'storedAt', 'storageError'];
+  'flags', 'mimeType', 'chunks', 'bytes', 'recordingPath', 'storedAt', 'storageError', 'rolloutId', 'additionalQuestions'];
 
 var STATUS = {
   invited: { text: 'Invited', tone: 'info' },
@@ -65,8 +69,21 @@ register({
   execute: async function(ctx) {
     var v = Object.assign({}, ctx.values);
     v.email = String(v.email || '').trim().toLowerCase();
-    var interview = await factory.table('interviews').where({ id: v.interviewId, isActive: true }).first();
-    if (!interview) ctx.reject('Pick an interview', { field: 'interviewId' });
+    // var interview = await factory.table('interviews').where({ id: v.interviewId, isActive: true }).first();
+    // if (!interview) ctx.reject('Pick an interview', { field: 'interviewId' });
+    // 2026-12-15 (rollout): a candidate is added WITHOUT an interview; the
+    // Interview Rollout sets the interview and makes the link. One added with
+    // no interview is saved as a person only: no link yet, no status.
+    var interview = v.interviewId ? await factory.table('interviews').where({ id: v.interviewId, isActive: true }).first() : null;
+    if (v.interviewId && !interview) ctx.reject('Pick an interview', { field: 'interviewId' });
+
+    if (ctx.isNew && !interview) {
+      SERVER_FIELDS.forEach(function(f) { v[f] = null; });
+      v.interviewId = null;
+      v.storageStatus = 'none';
+      v.flags = 0;
+      return v;
+    }
 
     if (ctx.isNew) {
       if (interview.status !== 'open') ctx.reject('"' + interview.name + '" is closed — open it, or pick another interview', { field: 'interviewId' });
@@ -93,7 +110,9 @@ register({
   event: 'recordDetails',
   description: 'The candidate\'s interview link, its status, and where the recording is.',
   execute: async function(ctx) {
-    var c = ctx.record;
+    // var c = ctx.record;
+    // ROUNDS: shown on an invite (interview_invite_view): the invite, with its candidate's name.
+    var c = ctx.record && ctx.record.candidateId ? await interviews.inviteById(ctx.record.id) : ctx.record;
     if (!c || !c.token) return { sections: [] };
     var interview = await interviews.interviewById(c.interviewId);
     var st = statusOf(c);
@@ -128,11 +147,27 @@ register({
       { label: 'Why it could not be stored', text: c.storageStatus === 'failed' ? c.storageError || '' : '', tone: 'danger' }
     ];
 
-    return { sections: [
+    // return { sections: [
+    //   { kind: 'header', title: c.name, sub: interview ? interview.name : '', badges: badges },
+    //   { title: 'Interview link', rows: linkRows },
+    //   { title: 'Recording', rows: recordingRows }
+    // ] };
+    var sections = [
       { kind: 'header', title: c.name, sub: interview ? interview.name : '', badges: badges },
       { title: 'Interview link', rows: linkRows },
       { title: 'Recording', rows: recordingRows }
-    ] };
+    ];
+    // The result, once the interview is given (set on the rollout's Results
+    // tab — setCandidateResult). Not before: there is nothing to judge yet.
+    if (c.status === 'completed' || c.status === 'ended_early') {
+      var RES = { pending: ['Pending', 'muted'], selected: ['Selected', 'success'], rejected: ['Rejected', 'danger'], on_hold: ['On hold', 'warning'], next_round: ['Next round', 'accent'] };
+      var res = RES[c.result || 'pending'] || [c.result, 'muted'];
+      sections.push({ title: 'Result', rows: [
+        { label: 'Result', text: res[0], tone: res[1] },
+        { label: 'Feedback', text: c.feedback || '' }
+      ] });
+    }
+    return { sections: sections };
   }
 });
 
@@ -152,7 +187,8 @@ var EVENT_WORDS = {
   stored: function(d) { return 'Recording stored — ' + (d && d.where); },
   'store-failed': function(d) { return 'Could not store the recording: ' + (d && d.reason); },
   'new-link': function(d) { return 'New link issued' + (d && d.by ? ' by ' + d.by : '') + (d && d.note ? ': ' + d.note : ''); },
-  'send-again': function(d) { return 'Sending the recording again' + (d && d.by ? ' (' + d.by + ')' : ''); }
+  'send-again': function(d) { return 'Sending the recording again' + (d && d.by ? ' (' + d.by + ')' : ''); },
+  result: function(d) { return 'Result: ' + (d && d.result) + (d && d.by ? ' (by ' + d.by + ')' : '') + (d && d.note ? ' — ' + d.note : ''); }
 };
 // Logged by the recorder too, already said by the server's own entry.
 var QUIET = ['started', 'ended'];
@@ -162,11 +198,12 @@ register({
   event: 'feedEntries',
   description: 'Everything that happened in the candidate\'s interview, newest first, each with where it is in the video.',
   execute: async function(ctx) {
-    var c = ctx.record;
+    var c = ctx.record;   // ROUNDS: an invite (interview_invite_view) — its own timeline
     if (!c) return [];
     var rows = await interviews.eventsOf(c.id);
     var questions = {};
-    (await interviews.questionsOf(c.interviewId)).forEach(function(q) { questions[q.id] = q.text; });
+    // (await interviews.questionsOf(c.interviewId)).forEach(function(q) { questions[q.id] = q.text; });
+    (await interviews.questionsOf(c.interviewId, c)).forEach(function(q) { questions[q.id] = q.text; });   // + extra questions (rollout)
     return rows.filter(function(e) { return QUIET.indexOf(e.kind) === -1; }).map(function(e) {
       var d = typeof e.detail === 'string' ? JSON.parse(e.detail) : e.detail;
       var say = EVENT_WORDS[e.kind];
@@ -196,13 +233,15 @@ register({
   execute: async function(o) {
     var input = o.input;
     var system = o.system;
-    var c = await interviews.candidateById(system.id);
+    // var c = await interviews.candidateById(system.id);
+    var c = await interviews.inviteById(system.id);   // ROUNDS: pressed on an invite
     if (!c) system.reject('This candidate no longer exists');
     var by = system.user && (system.user.name || system.user.email) || '';
 
     if (input.do === 'retry_upload') {
       if (c.storageStatus !== 'failed') system.reject('The recording is not waiting to be sent again');
-      await system.db('candidates').where({ id: c.id, storageStatus: 'failed' }).update({ storageStatus: 'pending' });
+      // await system.db('candidates').where({ id: c.id, storageStatus: 'failed' }).update({ storageStatus: 'pending' });
+      await system.db('interview_invites').where({ id: c.id, storageStatus: 'failed' }).update({ storageStatus: 'pending' });
       await interviews.addEvent(c.id, 'send-again', null, { by: by });
       setImmediate(function() { interviews.sendRecording(c.id).catch(function() {}); });
       return { message: 'Sending the recording again — this page shows when it is stored.' };
@@ -213,14 +252,132 @@ register({
       if (c.storageStatus === 'pending' || c.storageStatus === 'sending') system.reject('Their recording is still being sent — wait until it is stored');
       var interview = await interviews.interviewById(c.interviewId);
       if (!interview || interview.status !== 'open') system.reject('The interview is closed — open it first');
-      await system.db('candidates').where({ id: c.id }).update({
-        token: interviews.newToken(), status: 'invited', expiresAt: interviews.addDays(interview.linkDays),
-        startedAt: null, finishedAt: null, endedBy: null, durationSeconds: null, flags: 0, chunks: 0, bytes: 0,
-        mimeType: null, recordingPath: null, storageStatus: 'none', storedAt: null, storageError: null, recordModifiedDate: new Date()
-      });
-      await interviews.addEvent(c.id, 'new-link', null, { by: by, note: input.note ? String(input.note).slice(0, 500) : undefined });
-      return { message: 'A new link is ready — copy it from this page and send it to ' + c.name + '.' };
+      // await system.db('candidates').where({ id: c.id }).update({
+      //   token: interviews.newToken(), status: 'invited', expiresAt: interviews.addDays(interview.linkDays),
+      //   startedAt: null, finishedAt: null, endedBy: null, durationSeconds: null, flags: 0, chunks: 0, bytes: 0,
+      //   mimeType: null, recordingPath: null, storageStatus: 'none', storedAt: null, storageError: null, recordModifiedDate: new Date()
+      // });
+      // await interviews.addEvent(c.id, 'new-link', null, { by: by, note: input.note ? String(input.note).slice(0, 500) : undefined });
+      // ROUNDS: another attempt is a NEW invite — this one, its video and result, stay.
+      var made = await interviews.createInvite({ candidateId: c.candidateId, interviewId: c.interviewId, rolloutId: c.rolloutId, additionalQuestions: c.additionalQuestions, expiresAt: interviews.addDays(interview.linkDays) });
+      await interviews.addEvent(made.id, 'new-link', null, { by: by, note: input.note ? String(input.note).slice(0, 500) : undefined });
+      return { message: 'A new attempt is ready — it is a new round on ' + c.name + '\'s page; copy its link there.' };
     }
     system.reject('Unknown action');
+  }
+});
+
+// THE RESULT of a candidate's interview (2026-12-15): given after watching the
+// video — on the rollout's Results tab (the candidate_result popup) or
+// anywhere the button is. Saved on the candidate, so the Candidates list and
+// the rollout show the same. One function, the result is its parameter.
+var RESULT_WORDS = { pending: 'Pending', selected: 'Selected', rejected: 'Rejected', on_hold: 'On hold', next_round: 'Next round' };
+register({
+  name: 'setCandidateResult',
+  event: 'button',
+  description: 'Gives the candidate a result (Selected, Rejected, On hold, Next round) with optional feedback.',
+  inputSchema: [
+    { name: 'result', type: 'string', required: true, options: [
+      { value: 'selected', label: 'Selected' },
+      { value: 'rejected', label: 'Rejected' },
+      { value: 'on_hold', label: 'On hold' },
+      { value: 'next_round', label: 'Next round' },
+      { value: 'pending', label: 'Pending' }
+    ] },
+    { name: 'note', type: 'string' }
+  ],
+  execute: async function(o) {
+    var input = o.input;
+    var system = o.system;
+    // var c = await interviews.candidateById(system.id);
+    var c = await interviews.inviteById(system.id);   // ROUNDS: the result of ONE invite
+    if (!c) system.reject('This candidate no longer exists');
+    var by = system.user && (system.user.name || system.user.email) || '';
+    var note = input.note ? String(input.note).slice(0, 4000) : '';
+    var change = { result: input.result, recordModifiedDate: new Date() };
+    if (note) change.feedback = note;
+    // await system.db('candidates').where({ id: c.id }).update(change);
+    await system.db('interview_invites').where({ id: c.id }).update(change);
+    await interviews.addEvent(c.id, 'result', null, { result: RESULT_WORDS[input.result] || input.result, by: by, note: note || undefined });
+    await interviews.touchCandidate(c.candidateId);
+    return { message: c.name + ': ' + (RESULT_WORDS[input.result] || input.result) };
+  }
+});
+
+// The result popup's panel (candidate_result, from a rollout's Results tab):
+// only what matters there — when the invitation went, whether the mail went
+// out, where the interview is, and the result once it is given. No link.
+register({
+  name: 'candidateResultDetails',
+  event: 'recordDetails',
+  description: 'For the result popup: when the invitation was sent, whether the mail went out, the interview status and the result.',
+  execute: async function(ctx) {
+    // var c = ctx.record;
+    var c = ctx.record && ctx.record.candidateId ? await interviews.inviteById(ctx.record.id) : ctx.record;   // ROUNDS: one invite, with its candidate's name
+    if (!c) return { sections: [] };
+    var interview = c.interviewId ? await interviews.interviewById(c.interviewId) : null;
+    var rollout = c.rolloutId ? await factory.table('interview_rollouts').where({ id: c.rolloutId }).first() : null;
+    var failed = rollout && rollout.notSent && String(rollout.notSent).indexOf('<' + c.email + '>') !== -1;
+    var STATUS = { invited: ['Pending — not given yet', 'muted'], started: ['Giving it now', 'accent'], completed: ['Finished', 'success'], ended_early: ['Ended early', 'warning'] };
+    var st = STATUS[c.status] || [c.status || '', 'muted'];
+    var rows = [
+      // { label: 'Invitation sent on', text: rollout && rollout.sentAt ? when(rollout.sentAt) : '' },
+      { label: 'Invitation sent on', text: rollout && rollout.sentAt ? when(rollout.sentAt) : when(c.recordCreatedDate) },
+      { label: 'Mail', text: rollout ? (failed ? 'Could not be sent' : 'Sent to ' + c.email) : '', tone: failed ? 'danger' : 'success' },
+      { label: 'Interview', text: st[0], tone: st[1] },
+      { label: 'Finished on', text: when(c.finishedAt) }
+    ];
+    if (c.status === 'completed' || c.status === 'ended_early') {
+      var RES = { pending: ['Pending', 'muted'], selected: ['Selected', 'success'], rejected: ['Rejected', 'danger'], on_hold: ['On hold', 'warning'], next_round: ['Next round', 'accent'] };
+      var res = RES[c.result || 'pending'] || [c.result, 'muted'];
+      rows.push({ label: 'Result', text: res[0], tone: res[1] });
+      rows.push({ label: 'Feedback', text: c.feedback || '' });
+    }
+    // return { sections: [
+    //   { kind: 'header', title: c.name, sub: interview ? interview.name : '' },
+    //   { title: '', rows: rows }
+    // ] };
+    // The interview video, played right here once it is given (ui-factory's
+    // details kind "video": a signed, short-lived play address + a mark per question).
+    var video = (c.status === 'completed' || c.status === 'ended_early') ? await require('../../routes/recordings').videoSection(c, 'Interview video') : null;
+    return { sections: [
+      { kind: 'header', title: c.name, sub: interview ? interview.name : '' },
+      video,
+      { title: '', rows: rows }
+    ].filter(Boolean) };
+  }
+});
+
+// ROUNDS (2026-12-15): the candidate's page lists every time they were sent an
+// interview — newest first — each opening its own popup (interview_invite_view:
+// its video, its result, its timeline).
+var ROUND_STATE = { invited: ['Not started yet', 'muted'], started: ['Recording now', 'accent'], completed: ['Finished', 'success'], ended_early: ['Ended early', 'warning'] };
+var ROUND_RESULT = { pending: ['Pending', 'muted'], selected: ['Selected', 'success'], rejected: ['Rejected', 'danger'], on_hold: ['On hold', 'warning'], next_round: ['Next round', 'accent'] };
+register({
+  name: 'candidateRounds',
+  event: 'listRows',
+  description: 'Every interview the candidate was sent, newest first: when, where it stands, the video and the result.',
+  execute: async function(ctx) {
+    var c = ctx.record;
+    if (!c) return { rows: [] };
+    var list = await interviews.invitesOf(c.id);
+    var names = {};
+    var ids = list.map(function(i) { return i.interviewId; }).filter(Boolean);
+    if (ids.length) (await factory.table('interviews').whereIn('id', ids).select('id', 'name')).forEach(function(i) { names[i.id] = i.name; });
+    var n = list.length;
+    return { rows: list.map(function(i, x) {
+      var st = ROUND_STATE[i.status] || [i.status || '', 'muted'];
+      var res = ROUND_RESULT[i.result || 'pending'] || [i.result, 'muted'];
+      var done = i.status === 'completed' || i.status === 'ended_early';
+      return {
+        id: i.id,
+        round: n - x, roundText: 'Round ' + (n - x),
+        interview: names[i.interviewId] || '',
+        sentAt: i.recordCreatedDate, sentText: when(i.recordCreatedDate),
+        status: i.status, statusText: st[0], statusTone: st[1],
+        video: done ? 'ready' : 'none', videoText: done ? 'Watch video' : 'Not yet', videoTone: done ? 'accent' : 'muted',
+        result: i.result || 'pending', resultText: res[0], resultTone: res[1]
+      };
+    }) };
   }
 });

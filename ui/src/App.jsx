@@ -8,6 +8,9 @@ import Interviews from './pages/Interviews.jsx'
 import EditInterview from './pages/EditInterview.jsx'
 import Candidates from './pages/Candidates.jsx'
 import EditCandidate from './pages/EditCandidate.jsx'
+import InterviewRollouts from './pages/InterviewRollouts.jsx'
+import EditInterviewRollout from './pages/EditInterviewRollout.jsx'
+import ViewInterviewRollout from './pages/ViewInterviewRollout.jsx'
 import InterviewSession from './pages/InterviewSession.jsx'
 import MyInterviews from './pages/MyInterviews.jsx'
 import Team from './pages/Team.jsx'
@@ -38,6 +41,15 @@ const InterviewsIcon = (
        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M23 7l-7 5 7 5V7z" />
     <rect x="1" y="5" width="15" height="14" rx="2" />
+  </svg>
+)
+
+// A paper plane: an interview sent to many candidates (Interview rollouts).
+const RolloutsIcon = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 2 11 13" />
+    <path d="M22 2 15 22l-4-9-9-4 20-7z" />
   </svg>
 )
 
@@ -137,6 +149,7 @@ function Shell() {
     { key: 'My interviews', icon: InterviewsIcon, path: '/my-interviews', clickHandler: () => navigate('/my-interviews') },
     { key: 'Interviews', group: 'Hiring', icon: InterviewsIcon, path: '/interviews', clickHandler: () => navigate('/interviews') },
     { key: 'Candidates', group: 'Hiring', icon: CandidatesIcon, path: '/candidates', clickHandler: () => navigate('/candidates') },
+    { key: 'Interview rollouts', group: 'Hiring', icon: RolloutsIcon, path: '/interview-rollouts', clickHandler: () => navigate('/interview-rollouts') },
     { key: 'Team', group: 'Hiring', icon: TeamIcon, path: '/team', clickHandler: () => navigate('/team') },
     // Always in the rail — the page says when Xeplr Workflow is not connected.
     { key: 'Flows', group: 'Automation', icon: FlowsIcon, path: '/flows', clickHandler: () => navigate('/flows') },
@@ -196,6 +209,10 @@ export default function App() {
         <Route path="/candidates" element={<Candidates />} />
         <Route path="/candidates/new" element={<EditCandidate />} />
         <Route path="/candidates/:id" element={<EditCandidate />} />
+        <Route path="/interview-rollouts" element={<InterviewRollouts />} />
+        <Route path="/interview-rollouts/new" element={<EditInterviewRollout />} />
+        {/* <Route path="/interview-rollouts/:id" element={<EditInterviewRollout />} /> */}
+        <Route path="/interview-rollouts/:id" element={<ViewInterviewRollout />} />
         <Route path="/team" element={<Team />} />
         <Route path="/forms/:form" element={<FormRecords />} />
         <Route path="/configure" element={<ConfigureUI />} />
