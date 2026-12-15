@@ -199,6 +199,39 @@
       }
     },
     {
+      "id": "questionType",
+      "type": "radio",
+      "x": 0.04,
+      "y": 0.9,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 11,
+      "props": {
+        "label": "Question type",
+        "data": {
+          "source": "static",
+          "options": [
+            {
+              "id": "type",
+              "name": "Type question"
+            },
+            {
+              "id": "voice",
+              "name": "Record voice"
+            }
+          ]
+        },
+        "layout": "horizontal",
+        "default": "type",
+        "name": "questionType",
+        "hidden": true
+      },
+      "step": {
+        "of": "stepper",
+        "index": 1
+      }
+    },
+    {
       "id": "questionsHelp",
       "type": "label",
       "x": 0.04,

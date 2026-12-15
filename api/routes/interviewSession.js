@@ -78,18 +78,40 @@ async function sessionScreen(interview) {
   });
 }
 
+/**
+ * The candidate's details form (2026-12-15): xeplr's "candidate_profile_edit"
+ * screen as published, and whether this candidate already sent it. The page
+ * shows it before the interview; it is saved through routes/candidateForm.js.
+ */
+async function profileFor(candidate) {
+  var published = await factory.stores().screens.published('candidate_profile_edit');
+  var doc = published ? published.document : require('../screens/candidate_profile/candidate-profile-edit.screen.json');
+  var sent = await interviews.runIn(candidate, function() {
+    return factory.table('candidate_profiles').where({ candidateId: candidate.id }).first('id');
+  });
+  return { done: Boolean(sent), screen: doc };
+}
+
 router.get('/:token', async function(req, res) {
   try {
     var s = await load(req);
     if (s.state !== 'open') throw refused(s.state);
     var questions = await interviews.questionsOf(s.interview.id);
     if (!questions.length) { var e = interviews.httpError(409, 'This interview has no questions yet. Contact the person who sent you the link.', 'NO_QUESTIONS'); e.fatal = true; throw e; }
+    // res.json({
+    //   who: s.candidate.name,
+    //   interview: s.interview.name,
+    //   questions: questions,
+    //   expiresAt: s.candidate.expiresAt,
+    //   screen: await sessionScreen(s.interview)
+    // });
     res.json({
       who: s.candidate.name,
       interview: s.interview.name,
       questions: questions,
       expiresAt: s.candidate.expiresAt,
-      screen: await sessionScreen(s.interview)
+      screen: await sessionScreen(s.interview),
+      profile: await profileFor(s.candidate)
     });
   } catch (err) { fail(res, err); }
 });

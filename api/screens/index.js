@@ -37,6 +37,17 @@ module.exports = {
     require('./interview_question/interview-question-list.screen.json'),
     require('./candidate/candidate-edit.screen.json'),
     require('./candidate/candidate-list.screen.json'),
+    // The candidate's page: tabs, details, mail, result (opens candidate_edit to edit).
+    require('./candidate/candidate-view.screen.json'),
+    // A candidate's own details, sent from their interview link before it
+    // starts (routes/candidateForm.js), and shown on the candidate's page.
+    require('./candidate_profile/candidate-profile-edit.screen.json'),
+    require('./candidate_profile/candidate-profile-list.screen.json'),
+    // A candidate's email history, shown on the candidate's page.
+    require('./candidate_email/candidate-email-edit.screen.json'),
+    require('./candidate_email/candidate-email-list.screen.json'),
+    // (not used: Additional questions is a field on the candidate form) require('./candidate_question/candidate-question-edit.screen.json'),
+    // (not used: Additional questions is a field on the candidate form) require('./candidate_question/candidate-question-list.screen.json'),
     require('./interview_session/interview-session.screen.json'),
     // The company's people: recruiters and company admins (CompanyAdmin only).
     require('./team_member/team-member-edit.screen.json'),
@@ -51,6 +62,9 @@ module.exports = {
     require('./interview/interview.model'),
     require('./interview_question/interview-question.model'),
     require('./candidate/candidate.model'),
+    require('./candidate_profile/candidate-profile.model'),
+    require('./candidate_email/candidate-email.model'),
+    // (not used: Additional questions is a field on the candidate form) require('./candidate_question/candidate-question.model'),
     require('./team_member/team-member.model')
   ]
 };

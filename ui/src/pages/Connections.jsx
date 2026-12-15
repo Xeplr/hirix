@@ -10,9 +10,21 @@
 // form lives in the address (?connection=…), so a reload lands on it.
 import { authFetch } from '@xeplr/ui-account'
 import { ConnectionsPage, createConnectionsApi } from '@xeplr/ui-connections'
+import GoogleDriveSignIn from './GoogleDriveSignIn.jsx'
 
 const api = createConnectionsApi({ fetch: authFetch, base: '/api/connections' })
 
+// export default function Connections() {
+//   return <ConnectionsPage api={api} />
+// }
+// The "Sign in with Google" panel for Google Drive connections, above the list
+// (GoogleDriveSignIn.jsx). Removed at the person's request, then brought back
+// the same day (2026-12-14) — it now shows ONLY once such a connection exists.
 export default function Connections() {
-  return <ConnectionsPage api={api} />
+  return (
+    <>
+      <GoogleDriveSignIn />
+      <ConnectionsPage api={api} />
+    </>
+  )
 }

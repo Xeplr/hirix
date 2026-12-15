@@ -115,6 +115,22 @@
           "integer": true
         }
       }
+    },
+    {
+      "id": "voiceQuestion",
+      "type": "file",
+      "x": 0.04,
+      "y": 0.61,
+      "w": 0.92,
+      "h": 0.1,
+      "z": 7,
+      "props": {
+        "label": "Voice question",
+        "accept": ".mp3,.wav,.m4a,.webm,.ogg",
+        "maxSize": 10,
+        "name": "voiceQuestion",
+        "hidden": true
+      }
     }
   ],
   "source": "interview_questions"

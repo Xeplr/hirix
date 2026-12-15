@@ -1,0 +1,20 @@
+{
+  "entity": "candidate email",
+  "columns": 2,
+  "fields": [
+    { "label": "Candidate", "name": "candidateId", "type": "dropdown", "table": "candidates", "hidden": true },
+    { "label": "Purpose", "name": "purpose", "type": "dropdown", "required": true, "options": [
+      { "id": "invitation", "name": "Interview invitation" },
+      { "id": "resend", "name": "Invitation sent again" },
+      { "id": "next_round", "name": "Next round" },
+      { "id": "face_to_face", "name": "Face-to-face interview" },
+      { "id": "result", "name": "Result" }
+    ] },
+    { "label": "Sent on", "name": "sentAt", "type": "datetime" },
+    { "label": "Sent to", "name": "sentTo", "type": "email" },
+    { "label": "Interview date and time", "name": "meetingAt", "type": "datetime" },
+    { "label": "Location", "name": "location", "type": "text", "validation": { "maxLength": 300 } },
+    { "label": "Instructions", "name": "instructions", "type": "textarea", "validation": { "maxLength": 2000 }, "width": "full" }
+  ],
+  "listColumns": ["sentAt", "purpose", "sentTo", "meetingAt", "location"]
+}

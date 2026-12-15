@@ -15,7 +15,9 @@ register({
     if (!name) ctx.reject('An interview needs a name', { field: 'name' });
     var storage = await factory.table('connection_info').where({ id: ctx.values.storageId, isActive: true }).first('connectionType', 'label');
     if (!storage) ctx.reject('Pick where recordings go — add an S3 bucket or a Google Drive folder in Settings → Connections first', { field: 'storageId' });
-    if (storage.connectionType !== 's3' && storage.connectionType !== 'google_drive') {
+    // if (storage.connectionType !== 's3' && storage.connectionType !== 'google_drive') {
+    // + 'google_drive_personal': Google Drive signed in as a person (interviews/googleDrivePersonal.js)
+    if (['s3', 'google_drive', 'google_drive_personal'].indexOf(storage.connectionType) === -1) {
       ctx.reject('"' + storage.label + '" is not an S3 bucket or a Google Drive folder', { field: 'storageId' });
     }
     return Object.assign({}, ctx.values, { name: name });

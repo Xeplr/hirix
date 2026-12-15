@@ -1,0 +1,38 @@
+{
+  "kind": "xeplr-email",
+  "version": 1,
+  "id": "interview_next_step",
+  "name": "Next round or face-to-face interview",
+  "subject": "{{title}} – Xeplr Hiring Process",
+  "preheader": "{{title}}: the date, time and place.",
+  "blocks": [
+    {
+      "id": "b1",
+      "type": "text",
+      "props": {
+        "text": "Dear {{name}},"
+      }
+    },
+    {
+      "id": "b2",
+      "type": "text",
+      "props": {
+        "text": "{{message}}"
+      }
+    },
+    {
+      "id": "b3",
+      "type": "text",
+      "props": {
+        "text": "**Date and time:** {{when}}\n\n**Mode:** {{mode}}\n\n**Location:** {{location}}\n\n**Instructions:** {{instructions}}"
+      }
+    },
+    {
+      "id": "b4",
+      "type": "text",
+      "props": {
+        "text": "We look forward to meeting you.\n\nBest regards,\nXeplr Hiring Team"
+      }
+    }
+  ]
+}

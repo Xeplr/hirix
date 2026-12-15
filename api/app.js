@@ -46,7 +46,19 @@ function buildApp(extraRoutes, opts) {
       // have no account; the link's own token is the key, and it opens that
       // one interview only (routes/interviewSession.js). Prefixes, so
       // '/health' also covers '/health/anything'.
-      publicPaths: ['/health', '/api/interview-session']
+      // publicPaths: ['/health', '/api/interview-session']
+      // + '/api/recording-play': the signed, short-lived address a recording
+      // plays from on the candidate's page (routes/recordings.js) — a <video>
+      // tag cannot send the token, so the address itself is the key.
+      // publicPaths: ['/health', '/api/interview-session', '/api/recording-play']
+      // + '/api/google-drive-callback': where Google sends the browser back
+      // after "Sign in with Google" (routes/googleDrive.js) — its signed
+      // state is the key.
+      // publicPaths: ['/health', '/api/interview-session', '/api/recording-play', '/api/google-drive-callback']
+      // + '/api/interview-form': the candidate's details form, from their
+      // interview link (routes/candidateForm.js) — the link's token is the key,
+      // and it opens one form's save only.
+      publicPaths: ['/health', '/api/interview-session', '/api/recording-play', '/api/google-drive-callback', '/api/interview-form']
     },
     log: { logDir: process.env.LOG_DIR || './logs' },
     // Puts the request's x-company-id on every query: rows are
@@ -60,6 +72,31 @@ function buildApp(extraRoutes, opts) {
       // A CANDIDATE'S INTERVIEW — public (see publicPaths above): the
       // questions, the video arriving in pieces, the timeline, the finish.
       '/api/interview-session': require('./routes/interviewSession'),
+
+      // A CANDIDATE'S DETAILS, before the interview — public too: xeplr's own
+      // form router, behind the link's gate (routes/candidateForm.js).
+      '/api/interview-form': require('./routes/candidateForm'),
+
+      // WATCHING A RECORDING on the candidate's page (routes/recordings.js):
+      // /api/recordings/:id/watch — signed in, this company's candidate, its
+      // own permission (migrations-auth/0010) — answers a short-lived play
+      // address; /api/recording-play/:token — public, the address is the key —
+      // streams the video from the local copy or the interview's S3 bucket.
+      '/api/recordings': {
+        router: [memberGate, require('./routes/recordings').watch],
+        catalog: require('./routes/recordings').watchCatalog
+      },
+      '/api/recording-play': require('./routes/recordings').play,
+
+      // "SIGN IN WITH GOOGLE" for a Google Drive connection a person signs in
+      // to (routes/googleDrive.js, interviews/googleDrivePersonal.js): the
+      // signed-in start (permission "Sign in to Google Drive",
+      // migrations-auth/0011) and Google's way back (public, signed state).
+      '/api/google-drive': {
+        router: [memberGate, require('./routes/googleDrive').gated],
+        catalog: require('./routes/googleDrive').gatedCatalog
+      },
+      '/api/google-drive-callback': require('./routes/googleDrive').callback,
 
       // THE APP'S OWN SETTINGS (settings menu → App settings, Super Admin
       // only): the env file seen and changed after setup; the app restarts

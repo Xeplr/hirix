@@ -411,8 +411,266 @@ a.app-btn { display: inline-block; text-decoration: none; line-height: normal; }
   color: var(--xeplr-text-primary);
 }
 
+/* The candidate's recording, above their form (pages/RecordingPlayer.jsx):
+   the same 800px column as the form, theme colours only. */
+.app-recording {
+  /* max-width: 800px; */
+  /* max-width: 1000px; */
+  max-width: 960px; /* lines up with the candidate page's boxes (candidate_view) */
+  margin: 0 auto 20px;
+  box-sizing: border-box;
+  padding: 20px 24px 22px;
+  border: 1px solid var(--xeplr-border-primary);
+  border-radius: 12px;
+  background: var(--xeplr-bg-primary);
+  color: var(--xeplr-text-primary);
+}
+.app-recording-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.app-recording-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.app-recording-length { font-size: 13px; color: var(--xeplr-text-muted); font-variant-numeric: tabular-nums; }
+.app-recording-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: #000; /* a video's letterbox is black in every theme */
+}
+.app-recording-note { margin: 0; font-size: 14px; color: var(--xeplr-text-muted); line-height: 1.5; }
+.app-recording-note a { color: var(--xeplr-accent); }
+/* .app-recording-moments { margin-top: 16px; } */
+.app-recording-moments { margin-top: 0; min-width: 0; }
+/* The video on the left, its moments on the right (stacked on a phone, below). */
+.app-recording-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.app-recording-body .app-recording-moments ul { max-height: 340px; overflow-y: auto; }
+.app-recording-body .app-recording-what { white-space: normal; }
+.app-recording-label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--xeplr-text-muted); }
+.app-recording-moments ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.app-recording-moment {
+  display: flex; align-items: baseline; gap: 12px;
+  width: 100%; box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid var(--xeplr-border-primary);
+  border-radius: 8px;
+  background: var(--xeplr-bg-secondary);
+  color: var(--xeplr-text-primary);
+  font: inherit; font-size: 14px; text-align: left;
+  cursor: pointer;
+}
+.app-recording-moment:hover { border-color: var(--xeplr-accent); }
+.app-recording-moment:focus-visible { outline: 2px solid var(--xeplr-border-focus); outline-offset: 1px; }
+.app-recording-time { flex: none; min-width: 42px; font-weight: 600; color: var(--xeplr-accent); font-variant-numeric: tabular-nums; }
+.app-recording-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-recording-text { color: var(--xeplr-text-muted); }
+
+/* "Sign in with Google" for Google Drive connections, above the Connections
+   list (pages/GoogleDriveSignIn.jsx). Theme colours only. */
+.app-gdrive {
+  box-sizing: border-box;
+  margin: 0 0 20px;
+  padding: 18px 22px;
+  border: 1px solid var(--xeplr-border-primary);
+  border-radius: 12px;
+  background: var(--xeplr-bg-primary);
+  color: var(--xeplr-text-primary);
+}
+.app-gdrive-head h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+.app-gdrive-head p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--xeplr-text-muted); }
+.app-gdrive-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.app-gdrive-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--xeplr-border-primary);
+  border-radius: 10px;
+  background: var(--xeplr-bg-secondary);
+}
+.app-gdrive-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.app-gdrive-name { font-weight: 600; font-size: 15px; }
+.app-gdrive-state { font-size: 13px; color: var(--xeplr-text-muted); overflow-wrap: anywhere; }
+.app-gdrive-state--ok { color: var(--xeplr-success); }
+.app-gdrive-btn { flex: none; }
+.app-gdrive-msg { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.45; }
+.app-gdrive-msg--ok { background: var(--xeplr-success-bg); border: 1px solid var(--xeplr-success-border); color: var(--xeplr-success); }
+.app-gdrive-msg--bad { background: var(--xeplr-bg-secondary); border: 1px solid var(--xeplr-warning); color: var(--xeplr-text-primary); }
+.app-gdrive-note { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--xeplr-text-muted); overflow-wrap: anywhere; }
+.app-gdrive-note code { font-size: 12.5px; padding: 1px 5px; border-radius: 4px; background: var(--xeplr-bg-secondary); border: 1px solid var(--xeplr-border-primary); color: var(--xeplr-text-primary); }
+
+/* The candidate's page (pages/CandidateDetails.jsx) — drawn by hand to match
+   the agreed design; data and buttons are xeplr's. Theme colours only. */
+.cd-page { max-width: 1000px; margin: 0 auto; padding: 8px 0 32px; color: var(--xeplr-text-primary); }
+.cd-icon { flex: none; vertical-align: middle; }
+.cd-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.cd-back { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--xeplr-accent); cursor: pointer; }
+.cd-back:hover { background: var(--xeplr-bg-secondary); }
+.cd-title { flex: 1; margin: 0; font-size: 24px; font-weight: 700; }
+.cd-top-actions { display: flex; align-items: center; gap: 8px; }
+.cd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cd-btn:disabled { opacity: .6; cursor: default; }
+.cd-btn--primary { background: var(--xeplr-accent); color: var(--xeplr-accent-text); }
+.cd-btn--primary:hover:not(:disabled) { background: var(--xeplr-accent-hover, var(--xeplr-accent)); }
+.cd-btn--outline { background: var(--xeplr-bg-primary); border-color: var(--xeplr-accent); color: var(--xeplr-accent); }
+.cd-btn--outline:hover:not(:disabled) { background: var(--xeplr-accent-soft, var(--xeplr-bg-secondary)); }
+.cd-btn--icon { width: 38px; padding: 0; background: var(--xeplr-bg-primary); border-color: var(--xeplr-border-primary); color: var(--xeplr-text-primary); }
+.cd-btn--big { min-height: 44px; min-width: 140px; padding: 10px 22px; font-size: 15px; }
+.cd-btn--center { align-self: center; min-width: 180px; }
+.cd-menu { position: relative; }
+.cd-menu-list { position: absolute; right: 0; top: 44px; z-index: 20; min-width: 190px; padding: 6px; border: 1px solid var(--xeplr-border-primary); border-radius: 10px; background: var(--xeplr-bg-primary); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.cd-menu-list button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px; background: none; color: var(--xeplr-text-primary); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.cd-menu-list button:hover { background: var(--xeplr-bg-secondary); }
+
+.cd-card { box-sizing: border-box; margin-bottom: 16px; padding: 20px 24px; border: 1px solid var(--xeplr-border-primary); border-radius: 12px; background: var(--xeplr-bg-primary); }
+.cd-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.cd-card-head h3, .cd-plain-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 18px; font-weight: 700; }
+.cd-card-head h3 .cd-icon { color: var(--xeplr-accent); }
+.cd-plain-title { margin-bottom: 12px; }
+.cd-muted { color: var(--xeplr-text-muted); font-size: 13px; }
+
+.cd-badge { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--xeplr-bg-secondary); color: var(--xeplr-text-muted); border: 1px solid var(--xeplr-border-primary); }
+.cd-badge--success { background: var(--xeplr-success-bg); color: var(--xeplr-success); border-color: var(--xeplr-success-border); }
+.cd-badge--danger { background: var(--xeplr-danger-bg); color: var(--xeplr-danger); border-color: var(--xeplr-danger-border); }
+.cd-badge--warning { background: var(--xeplr-warning-bg); color: var(--xeplr-warning); border-color: var(--xeplr-warning); }
+.cd-badge--accent, .cd-badge--info { background: var(--xeplr-info-bg); color: var(--xeplr-info); border-color: var(--xeplr-info-border); }
+
+/* Header */
+/* .cd-hero { padding-bottom: 0; } */  /* the tabs sat on its bottom edge; they are removed */
+.cd-hero-main { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.cd-avatar { display: flex; align-items: center; justify-content: center; flex: none; width: 76px; height: 76px; border-radius: 50%; background: var(--xeplr-bg-tertiary, var(--xeplr-bg-secondary)); color: var(--xeplr-text-muted); }
+.cd-hero-who { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cd-name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cd-name { margin: 0; font-size: 22px; font-weight: 700; }
+.cd-name--small { font-size: 20px; }
+.cd-contact { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--xeplr-text-primary); text-decoration: none; overflow-wrap: anywhere; }
+.cd-contact .cd-icon { color: var(--xeplr-accent); }
+.cd-contact:hover { color: var(--xeplr-accent); }
+.cd-strip { display: flex; gap: 28px; margin-left: auto; padding: 14px 20px; border-radius: 10px; background: var(--xeplr-bg-secondary); }
+.cd-strip-item { display: flex; align-items: flex-start; gap: 10px; }
+.cd-strip-item .cd-icon { margin-top: 2px; color: var(--xeplr-accent); }
+.cd-strip-item span { display: block; font-size: 13px; color: var(--xeplr-text-muted); }
+.cd-strip-item b { display: block; font-size: 14px; font-weight: 600; }
+.cd-tabs { display: flex; gap: 8px; margin: 18px -24px 0; padding: 0 16px; border-top: 1px solid var(--xeplr-border-primary); }
+.cd-tabs button { padding: 14px 18px 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--xeplr-text-muted); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.cd-tabs button.is-on { color: var(--xeplr-accent); border-bottom-color: var(--xeplr-accent); }
+.cd-tabs button:hover { color: var(--xeplr-accent); }
+
+/* Candidate information */
+.cd-info { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.cd-info dl { margin: 0; padding: 0 20px 0 30px; }
+.cd-info dl + dl { border-left: 1px solid var(--xeplr-border-primary); padding-left: 30px; }
+.cd-info dl div, .cd-box dl div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; padding: 4px 0; }
+.cd-info dt { display: flex; align-items: center; gap: 8px; color: var(--xeplr-text-muted); font-size: 14.5px; }
+.cd-info dt .cd-icon { color: var(--xeplr-accent); opacity: .6; }
+.cd-info dd, .cd-box dd { margin: 0; font-size: 14.5px; overflow-wrap: anywhere; }
+
+/* Send / Resend Mail */
+.cd-mail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; }
+.cd-mail-left .cd-muted { margin: 0 0 14px; font-size: 14px; color: var(--xeplr-text-primary); }
+.cd-radios { margin: 0; padding: 0; border: 0; }
+.cd-radios legend { margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+.cd-radio { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px; cursor: pointer; }
+.cd-radio input { width: 18px; height: 18px; margin: 0; accent-color: var(--xeplr-accent); }
+.cd-mail-right { padding: 16px 18px; border: 1px solid var(--xeplr-border-primary); border-radius: 10px; background: var(--xeplr-bg-secondary); }
+.cd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.cd-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cd-field--wide { grid-column: 1 / -1; }
+.cd-field span { font-size: 13.5px; font-weight: 600; }
+.cd-page i { font-style: normal; }
+.cd-field i, .cd-radios legend i { color: var(--xeplr-danger); }
+.cd-field input, .cd-field select, .cd-field textarea { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--xeplr-input-border, var(--xeplr-border-primary)); border-radius: 8px; background: var(--xeplr-input-bg, var(--xeplr-bg-primary)); color: var(--xeplr-input-text, var(--xeplr-text-primary)); font: inherit; font-size: 14.5px; }
+.cd-field textarea { resize: vertical; }
+.cd-field input:focus, .cd-field select:focus, .cd-field textarea:focus { outline: 2px solid var(--xeplr-border-focus); outline-offset: 0; }
+.cd-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+.cd-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.cd-note--ok { background: var(--xeplr-success-bg); border: 1px solid var(--xeplr-success-border); color: var(--xeplr-success); }
+.cd-note--bad { background: var(--xeplr-danger-bg); border: 1px solid var(--xeplr-danger-border); color: var(--xeplr-danger); }
+
+/* Recording (RecordingPlayer.jsx) on this page: a compact Jump to list */
+.cd-recording .app-recording { max-width: none; margin: 0 0 16px; }
+.cd-recording .app-recording-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.cd-recording .app-recording-moments ul { max-height: 300px; gap: 6px; }
+.cd-recording .app-recording-moment { align-items: center; padding: 8px 12px; font-size: 13px; line-height: 1.4; }
+.cd-recording .app-recording-time { min-width: 48px; }
+.cd-recording .app-recording-what { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: normal; }
+
+/* Results */
+.cd-results-head { margin-bottom: 12px; }
+.cd-results-sub { margin: 4px 0 0; font-size: 14.5px; }
+.cd-results { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; }
+.cd-results-left { display: flex; flex-direction: column; gap: 10px; }
+.cd-box { padding: 12px 14px; border: 1px solid var(--xeplr-border-primary); border-radius: 8px; }
+.cd-box h4 { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.cd-box dl { margin: 0; }
+.cd-box dl div { padding: 2px 0; }
+.cd-box dt { color: var(--xeplr-text-muted); font-size: 13px; }
+.cd-box dd { font-size: 13.5px; font-weight: 600; }
+.cd-box a { color: var(--xeplr-accent); font-weight: 500; }
+.cd-results-right { display: flex; flex-direction: column; gap: 14px; padding-left: 24px; border-left: 1px solid var(--xeplr-border-primary); }
+
+/* Timeline */
+.cd-timeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cd-timeline li { position: relative; display: flex; flex-direction: column; gap: 3px; padding-top: 22px; }
+.cd-timeline li::before { content: ''; position: absolute; top: 6px; left: 6px; right: -16px; height: 2px; background: var(--xeplr-border-primary); }
+.cd-timeline li:last-child::before { display: none; }
+.cd-timeline li.is-done::before { background: var(--xeplr-accent); }
+.cd-dot { position: absolute; top: 0; left: 0; z-index: 1; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--xeplr-border-primary); border-radius: 50%; background: var(--xeplr-bg-primary); }
+.cd-timeline li.is-done .cd-dot { border-color: var(--xeplr-accent); background: var(--xeplr-accent); }
+.cd-timeline b { font-size: 14px; }
+.cd-timeline .cd-muted { font-size: 12.5px; }
+.cd-when { margin-top: 6px; font-size: 13px; }
+.cd-timeline li:not(.is-done) b, .cd-timeline li:not(.is-done) .cd-when { color: var(--xeplr-text-muted); }
+
+/* Edit, in a popup */
+.cd-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; background: rgba(0,0,0,.45); }
+.cd-modal-box { box-sizing: border-box; width: 100%; max-width: 820px; padding: 8px; border-radius: 12px; background: var(--xeplr-bg-primary); }
+
+/* The candidate list (pages/Candidates.jsx): xeplr's own "+ New" button reads
+   "+ Add Candidate" and sits in the right corner of the list's header
+   (approved custom change, 2026-12-15). The button and its click stay xeplr's. */
+/* .app-candidates .xeplr-factory-list-new { order: 99; margin-left: auto; padding: 8px 16px; font-size: 0; } */
+/* .app-candidates .xeplr-factory-list-new::after { content: '+ Add Candidate'; font-size: 14px; } */
+.app-candidates .xeplr-factory-list-new { order: 99; margin-left: auto; padding: 8px 16px; } /* keeps xeplr's "+ New" label, right corner */
+
 @media (max-width: 640px) {
+  /* Candidate list on a phone: title and Add Candidate on one row, search below. */
+  .app-candidates .xeplr-factory-list-new { order: 1; min-height: 44px; }
+  .app-candidates .xeplr-factory-list-search { order: 2; }
+
+  /* The candidate's page (CandidateDetails.jsx) on a phone: one column. */
+  .cd-page { padding: 0 0 24px; }
+  .cd-title { font-size: 20px; }
+  .cd-top-actions .cd-btn--primary { min-height: 44px; padding: 8px 12px; }
+  .cd-btn--icon { width: 44px; min-height: 44px; }
+  .cd-card { padding: 16px 14px; border-radius: 10px; }
+  .cd-hero-main { gap: 14px; }
+  .cd-avatar { width: 60px; height: 60px; }
+  .cd-strip { flex-direction: column; gap: 12px; width: 100%; margin-left: 0; box-sizing: border-box; }
+  .cd-tabs { margin: 14px -14px 0; padding: 0 6px; overflow-x: auto; }
+  .cd-tabs button { padding: 12px 12px 10px; font-size: 14px; min-height: 44px; }
+  .cd-card-head .cd-btn { min-height: 44px; }
+  .cd-info { grid-template-columns: 1fr; }
+  .cd-info dl, .cd-info dl + dl { padding: 0; border-left: 0; }
+  .cd-info dl div, .cd-box dl div { grid-template-columns: 110px minmax(0, 1fr); }
+  .cd-mail, .cd-results { grid-template-columns: 1fr; gap: 16px; }
+  .cd-grid { grid-template-columns: 1fr; }
+  .cd-radio { min-height: 44px; }
+  .cd-field input, .cd-field select, .cd-field textarea { font-size: 16px; min-height: 44px; }
+  .cd-actions { flex-direction: column-reverse; }
+  .cd-actions .cd-btn, .cd-btn--center { width: 100%; }
+  .cd-results-right { padding-left: 0; border-left: 0; }
+  .cd-recording .app-recording-body { grid-template-columns: 1fr; }
+  .cd-timeline { grid-auto-flow: row; grid-auto-columns: auto; gap: 18px; }
+  .cd-timeline li { padding: 0 0 0 26px; }
+  .cd-timeline li::before { top: 14px; bottom: -18px; left: 6px; right: auto; width: 2px; height: auto; }
+  .cd-modal { padding: 0; }
+  .cd-modal-box { max-width: none; min-height: 100%; border-radius: 0; }
+
   .app { padding-left: 0; padding-top: var(--xeplr-nav-bar-height, 52px); }
+  .app-gdrive { padding: 14px 12px; }
+  .app-gdrive-row { flex-direction: column; align-items: stretch; }
+  .app-gdrive-btn { width: 100%; }
+  .app-recording { padding: 14px 12px 16px; border-radius: 10px; margin-bottom: 14px; }
+  .app-recording-head h2 { font-size: 16px; }
+  .app-recording-moment { min-height: 44px; align-items: center; }
+  .app-recording-body { grid-template-columns: 1fr; gap: 14px; }
+  .app-recording-what { white-space: normal; }
   .main { padding: 16px 12px; }
   .app-interview { padding: 16px 12px; }
   .app-page h1 { font-size: 22px; }
