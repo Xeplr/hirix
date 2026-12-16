@@ -163,6 +163,14 @@ Taking an interview needs no account: the link (`INTERVIEW_LINK_URL/<token>`) wo
 
 The candidate page shows *stored*, or the error and a retry.
 
+## Interview rollouts: one per opening
+
+**Interview rollouts** (Hiring) sends an interview to candidates: each gets their own link by email. A rollout **stays open** — keep one per opening:
+
+- **Add candidates** (on the rollout's page): tick candidates not in it yet, or type new people's name and email (a new candidate is made; an email already on the Candidates list is that candidate). Only they are sent the invitation, with the rollout's message and extra questions. Nobody gets a second link from the same rollout.
+- **Remind**: sends the invitation again, with their **same** link, to everyone in it who has not started and whose link still works; you may add a line. Those whose link expired are named — add them again for a new link.
+- **Results** shows everyone in it, first batch and later ones together.
+
 ## Email templates
 
 What the emails say is designed in the **email designer**, not in code: **Email templates** (Hiring, in the side rail) lists the emails this app sends — today the **Interview invitation** an Interview rollout sends each candidate — and a row opens the designer on it. The values it can use are offered as you type `{{`: the candidate's name, your company's name, their own link, the day it stops working, and the rollout's message.

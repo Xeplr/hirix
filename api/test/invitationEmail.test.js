@@ -186,3 +186,56 @@ test('an email an interview still sends is kept; one that is gone stops the roll
   assert.match(stopped.body.message, /no longer exists/);
   assert.equal(smtp.messages.length, before, 'nothing was sent');
 });
+
+test('a rollout stays open: more candidates later (ticked or typed), nobody twice; Remind re-sends to those not started', async function(t) {
+  if (skip) return t.skip(skip);
+  var x = await anInterview(null);
+  var first = await rollout(x);
+  assert.equal(first.status, 200, JSON.stringify(first.body));
+  var r = first.body.dataArray[0];
+  var later = stamp({ id: id('ca'), name: 'Ravi Kumar', email: 'ravi@example.com', status: 'invited' });
+  await k('candidates').insert(later);
+
+  var offered = await call('GET', '/buttons/interview_rollout_view/addCandidates/options?id=' + r.id + '&field=candidateIds');
+  assert.equal(offered.status, 200, JSON.stringify(offered.body));
+  var offeredIds = offered.body.dataArray.map(function(o) { return o.id; });
+  assert.ok(offeredIds.indexOf(later.id) !== -1, 'a candidate not in it is offered');
+  assert.ok(offeredIds.indexOf(x.person.id) === -1, 'one already in it is not');
+
+  var before = smtp.messages.length;
+  var added = await call('POST', '/buttons/interview_rollout_view/addCandidates', { id: r.id, values: {
+    candidateIds: [later.id],
+    newPeople: [{ name: 'Meera Shah', email: 'Meera@Example.com' }, { name: '', email: '' }]
+  } });
+  assert.equal(added.status, 200, JSON.stringify(added.body));
+  assert.match(added.body.dataArray[0].message, /Sent to 2 more candidates/);
+  await new Promise(function(res) { setTimeout(res, 300); });
+  var to = smtp.messages.slice(before).map(function(m) { return (/^To: (.*)$/m.exec(m) || [])[1]; }).sort();
+  assert.deepEqual(to, ['meera@example.com', 'ravi@example.com'], 'only the new ones were sent to');
+  var meera = await k('candidates').where({ email: 'meera@example.com', mtId1: COMPANY }).first();
+  assert.ok(meera, 'a typed-in person becomes a candidate of this company');
+  var row = await k('interview_rollouts').where({ id: r.id }).first();
+  assert.deepEqual(String(row.candidateIds).split(',').sort(), [x.person.id, later.id, meera.id].sort(), 'one rollout holds them all');
+  assert.equal(Number(row.sentCount), 3);
+  assert.equal(await k('interview_invites').where({ rolloutId: r.id }).count({ n: '*' }).first().then(function(c) { return Number(c.n); }), 3);
+
+  var again = await call('POST', '/buttons/interview_rollout_view/addCandidates', { id: r.id, values: { candidateIds: [later.id], newPeople: [{ name: 'Meera', email: 'meera@example.com' }] } });
+  assert.ok(again.status === 400 || again.status === 422, 'one ticked who is in it already is not offered, so refused: ' + again.status);
+  var onlyTyped = await call('POST', '/buttons/interview_rollout_view/addCandidates', { id: r.id, values: { newPeople: [{ name: 'Meera', email: 'meera@example.com' }] } });
+  assert.equal(onlyTyped.status, 422, 'typed in again, already in it: refused by the function');
+  assert.equal(await k('interview_invites').where({ rolloutId: r.id }).count({ n: '*' }).first().then(function(c) { return Number(c.n); }), 3, 'nobody got a second link');
+
+  // One has started; one's link has expired; Remind goes to the rest only.
+  await k('interview_invites').where({ rolloutId: r.id, candidateId: x.person.id }).update({ status: 'completed' });
+  await k('interview_invites').where({ rolloutId: r.id, candidateId: later.id }).update({ expiresAt: new Date(Date.now() - 60000) });
+  before = smtp.messages.length;
+  var reminded = await call('POST', '/buttons/interview_rollout_view/remind', { id: r.id, note: 'Only two days left!' });
+  assert.equal(reminded.status, 200, JSON.stringify(reminded.body));
+  assert.match(reminded.body.dataArray[0].message, /Reminded 1 candidate\. 1 with an expired link were left out/);
+  await new Promise(function(res) { setTimeout(res, 300); });
+  var sentNow = smtp.messages.slice(before);
+  assert.equal(sentNow.length, 1);
+  assert.match(sentNow[0], /^To: meera@example\.com$/m);
+  var meeraInvite = await k('interview_invites').where({ rolloutId: r.id, candidateId: meera.id }).first();
+  assert.ok(sentNow[0].replace(/=\r?\n/g, '').indexOf(meeraInvite.token) !== -1, 'her same link, not a new one');
+});

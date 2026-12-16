@@ -189,6 +189,7 @@ var EVENT_WORDS = {
   stored: function(d) { return 'Recording stored — ' + (d && d.where); },
   'store-failed': function(d) { return 'Could not store the recording: ' + (d && d.reason); },
   'new-link': function(d) { return 'New link issued' + (d && d.by ? ' by ' + d.by : '') + (d && d.note ? ': ' + d.note : ''); },
+  reminded: function(d) { return 'Reminded by email' + (d && d.by ? ' by ' + d.by : ''); },
   'send-again': function(d) { return 'Sending the recording again' + (d && d.by ? ' (' + d.by + ')' : ''); },
   result: function(d) { return 'Result: ' + (d && d.result) + (d && d.by ? ' (by ' + d.by + ')' : '') + (d && d.note ? ' — ' + d.note : ''); }
 };

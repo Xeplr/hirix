@@ -97,12 +97,7 @@ register({
     var busy = found.filter(function(c) { return recording.some(function(x) { return x.candidateId === c.id; }); }).map(function(c) { return c.name; });
     if (busy.length) ctx.reject('Recording their interview right now: ' + busy.join(', ') + ' — wait until they finish', { field: 'candidateIds' });
 
-    if (!mailIsSetUp()) ctx.reject('Email is not set up yet — a Super Admin fills in the mail server in App settings');
-    // The interview's email must still be there — refused before anyone is sent anything.
-    var store = await email.initTemplates();   // started at boot; this hands back the store
-    if (!(await store.get(invitationOf(interview), (ctx.tenant && ctx.tenant.mtId1) || null))) {
-      ctx.reject('"' + interview.name + '" sends the email "' + invitationOf(interview) + '", which no longer exists — pick another on the interview', { field: 'interviewId' });
-    }
+    await refuseSend(interview, (ctx.tenant && ctx.tenant.mtId1) || null, function(m) { ctx.reject(m, { field: 'interviewId' }); });
 
     v.extraQuestions = String(v.extraQuestions || '').trim() || null;
     v.message = String(v.message || '').trim() || null;
@@ -113,58 +108,178 @@ register({
   }
 });
 
+/**
+ * Each candidate a new invite of this rollout — its own private link, the
+ * extra questions — and the invitation mail. → { sent, notSent: [lines] }.
+ * Used by the first send (sendRollout) and by "Add candidates" later.
+ */
+async function sendTo(r, interview, candidates, o) {
+  var from = await companyName(o.knex, o.company);
+  var sent = 0;
+  var notSent = [];
+  for (var i = 0; i < candidates.length; i++) {
+    var c = candidates[i];
+    // A new round: its own invite and link; the candidate's earlier rounds stay as they are.
+    var change = await interviews.createInvite({
+      candidateId: c.id, interviewId: interview.id, rolloutId: r.id, additionalQuestions: r.extraQuestions || null,
+      expiresAt: interviews.addDays(interview.linkDays)
+    });
+    await interviews.addEvent(change.id, 'new-link', null, { by: o.by, note: 'Interview rollout' });
+    var problem = await mailInvite(interview, c, change, r.message, from, o.company);
+    if (problem) notSent.push(problem); else sent++;
+  }
+  return { sent: sent, notSent: notSent };
+}
+
+/** The invitation for one invite, sent. → null, or a line saying why it was not. */
+async function mailInvite(interview, c, invite, message, from, company) {
+  try {
+    // strict: false — the message is optional (empty stays empty).
+    var mail = await email.renderTemplate(invitationOf(interview), {
+      name: c.name, companyName: from, link: interviews.linkFor(invite), validUntil: day(invite.expiresAt), message: message || ''
+    }, { mtId1: company, strict: false });
+    // The system sender takes html only (no plain-text part).
+    await runAction(builtins.sendEmail, { to: [c.email], subject: mail.subject, html: mail.html });
+    return null;
+  } catch (err) {
+    return c.name + ' <' + c.email + '>: ' + (err && err.message || 'could not be sent');
+  }
+}
+
+/** What stops any send of this interview: mail not set up, its email gone. */
+async function refuseSend(interview, company, reject) {
+  if (!mailIsSetUp()) reject('Email is not set up yet — a Super Admin fills in the mail server in App settings');
+  var store = await email.initTemplates();   // started at boot; this hands back the store
+  if (!(await store.get(invitationOf(interview), company || null))) {
+    reject('"' + interview.name + '" sends the email "' + invitationOf(interview) + '", which no longer exists — pick another on the interview');
+  }
+}
+
 register({
   name: 'sendRollout',
   event: 'afterSave',
   description: 'Sends the rollout: each candidate gets the interview, a new private link, the extra questions and the invitation mail.',
   execute: async function(ctx) {
     if (!ctx.isNew) return;
-    var r = ctx.result || {};
-    var id = r.id || ctx.id;
+    var r = Object.assign({}, ctx.result || {});
+    r.id = r.id || ctx.id;
     var interview = await factory.table('interviews').where({ id: r.interviewId, isActive: true }).first();
     if (!interview) return;
-    var by = ctx.user && (ctx.user.name || ctx.user.email) || '';
     var company = (ctx.tenant && ctx.tenant.mtId1) || r.mtId1 || null;
-    var from = await companyName(ctx.knex, company);
-
     var candidates = await factory.table('candidates').whereIn('id', idsOf(r.candidateIds)).where({ isActive: true });
+    var out = await sendTo(r, interview, candidates, { knex: ctx.knex, company: company, by: ctx.user && (ctx.user.name || ctx.user.email) || '' });
+    await factory.table('interview_rollouts').where({ id: r.id }).update({ sentCount: out.sent, notSent: out.notSent.length ? out.notSent.join('\n') : null });
+  }
+});
+
+// ── a rollout stays open: more candidates later, and a reminder ──────────
+//
+// One rollout per opening (the person's call, 2026-12-16): "Add candidates"
+// on a sent rollout sends the same interview, message and extra questions to
+// candidates not in it yet — ticked from the Candidates list, or typed in
+// (name and email: a new candidate, or the one already on the list with that
+// email). "Remind" sends the invitation again, with their same link, to those
+// of this rollout who have not started and whose link still works.
+
+var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+register({
+  name: 'rolloutAddable',
+  event: 'buttonOptions',
+  description: 'The company\'s candidates not in this rollout yet — what "Add candidates" offers to tick.',
+  execute: async function(ctx) {
+    var r = ctx.record || {};
+    var inIt = idsOf(r.candidateIds);
+    var rows = await factory.table('candidates').select('id', 'name', 'email').orderBy('name');
+    return rows.filter(function(c) { return inIt.indexOf(c.id) === -1; }).map(function(c) { return { id: c.id, label: c.name, sub: c.email || '' }; });
+  }
+});
+
+register({
+  name: 'addToRollout',
+  event: 'button',
+  description: 'Sends this rollout to more candidates: the ones ticked, and people typed in (a new candidate is made for an email not on the list). Only people not in it yet.',
+  inputSchema: [{ name: 'candidateIds', type: 'array' }, { name: 'newPeople', type: 'array' }],
+  execute: async function(o) {
+    var system = o.system;
+    var r = system.record;
+    var interview = await factory.table('interviews').where({ id: r.interviewId, isActive: true }).first();
+    if (!interview) system.reject('This rollout\'s interview no longer exists');
+    if (interview.status !== 'open') system.reject('"' + interview.name + '" is closed — open it first');
+    var company = (system.tenant && system.tenant.mtId1) || r.mtId1 || null;
+    await refuseSend(interview, company, system.reject);
+
+    var inIt = idsOf(r.candidateIds);
+    var ids = idsOf(o.input.candidateIds);
+    // People typed in: checked, then found by email or made.
+    var typed = Array.isArray(o.input.newPeople) ? o.input.newPeople : [];
+    for (var i = 0; i < typed.length; i++) {
+      var name = String(typed[i].name || '').replace(/\s+/g, ' ').trim();
+      var mail = String(typed[i].email || '').trim().toLowerCase();
+      if (!name && !mail) continue;
+      if (!name) system.reject('New candidate ' + (i + 1) + ': give their name', { field: 'newPeople' });
+      if (!EMAIL_RE.test(mail)) system.reject('New candidate ' + (i + 1) + ': "' + mail + '" is not an email address', { field: 'newPeople' });
+      var known = await factory.table('candidates').whereRaw('lower(email) = ?', [mail]).first('id');
+      if (known) { ids.push(known.id); continue; }
+      var made = await system.db('candidates').insert({ name: name, email: mail, status: 'invited', result: 'pending' }).returning('id');
+      ids.push(made[0] && (made[0].id || made[0]));
+    }
+    ids = ids.filter(function(x, j) { return x && ids.indexOf(x) === j && inIt.indexOf(x) === -1; });
+    if (!ids.length) system.reject('Tick a candidate or type one in — someone not in this rollout yet');
+
+    var recording = await factory.table('interview_invites').whereIn('candidateId', ids).where({ status: 'started', isActive: true }).select('candidateId');
+    var candidates = await factory.table('candidates').whereIn('id', ids).where({ isActive: true });
+    var busy = candidates.filter(function(c) { return recording.some(function(x) { return x.candidateId === c.id; }); });
+    if (busy.length) system.reject('Recording their interview right now: ' + busy.map(function(c) { return c.name; }).join(', ') + ' — wait until they finish');
+
+    var out = await sendTo(r, interview, candidates, { knex: system.knex, company: company, by: system.user && (system.user.name || system.user.email) || '' });
+    var notSent = [r.notSent].concat(out.notSent).filter(Boolean);
+    await factory.table('interview_rollouts').where({ id: r.id }).update({
+      candidateIds: inIt.concat(candidates.map(function(c) { return c.id; })).join(','),
+      sentCount: (Number(r.sentCount) || 0) + out.sent,
+      notSent: notSent.length ? notSent.join('\n') : null
+    });
+    var said = 'Sent to ' + out.sent + ' more' + (out.sent === 1 ? ' candidate' : ' candidates') + '.';
+    if (out.notSent.length) said += ' Not sent: ' + out.notSent.join('; ');
+    return { message: said };
+  }
+});
+
+register({
+  name: 'remindRollout',
+  event: 'button',
+  description: 'Sends the invitation again, with their same link, to everyone in this rollout who has not started and whose link still works.',
+  inputSchema: [{ name: 'note', type: 'string' }],
+  execute: async function(o) {
+    var system = o.system;
+    var r = system.record;
+    var interview = await factory.table('interviews').where({ id: r.interviewId, isActive: true }).first();
+    if (!interview) system.reject('This rollout\'s interview no longer exists');
+    var company = (system.tenant && system.tenant.mtId1) || r.mtId1 || null;
+    await refuseSend(interview, company, system.reject);
+    var now = Date.now();
+    var waiting = await factory.table('interview_invites').where({ rolloutId: r.id, status: 'invited', isActive: true });
+    var live = waiting.filter(function(i) { return !i.expiresAt || new Date(i.expiresAt).getTime() > now; });
+    var expired = waiting.length - live.length;
+    if (!live.length) system.reject(expired ? 'Nobody to remind: the ' + expired + ' who have not started have links that expired — add them again for a new link' : 'Nobody to remind: everyone has started or finished');
+    var people = {};
+    (await factory.table('candidates').whereIn('id', live.map(function(i) { return i.candidateId; })).select('id', 'name', 'email')).forEach(function(c) { people[c.id] = c; });
+    var from = await companyName(system.knex, company);
+    var note = String(o.input.note || '').trim();
     var sent = 0;
     var notSent = [];
-    for (var i = 0; i < candidates.length; i++) {
-      var c = candidates[i];
-//       var change = {
-//         interviewId: interview.id, rolloutId: id, additionalQuestions: r.extraQuestions || null,
-//         token: interviews.newToken(), status: 'invited', expiresAt: interviews.addDays(interview.linkDays),
-//         startedAt: null, finishedAt: null, endedBy: null, durationSeconds: null, flags: 0, chunks: 0, bytes: 0,
-//         mimeType: null, recordingPath: null, storageStatus: 'none', storedAt: null, storageError: null,
-//         recordModifiedDate: new Date()
-//       };
-//       await factory.table('candidates').where({ id: c.id }).update(change);
-//       await interviews.addEvent(c.id, 'new-link', null, { by: by, note: 'Interview rollout' });
-// 
-//       var mail = model.fillEmail(model.emailHtml(INVITATION), {
-//         name: c.name, link: interviews.linkFor(Object.assign({}, c, change)), validUntil: day(change.expiresAt), message: r.message || ''
-//       });
-      // A new round: its own invite and link; the candidate's earlier rounds stay as they are.
-      var change = await interviews.createInvite({
-        candidateId: c.id, interviewId: interview.id, rolloutId: id, additionalQuestions: r.extraQuestions || null,
-        expiresAt: interviews.addDays(interview.linkDays)
-      });
-      await interviews.addEvent(change.id, 'new-link', null, { by: by, note: 'Interview rollout' });
-
-      try {
-        // strict: false — the message is optional (empty stays empty).
-        var mail = await email.renderTemplate(invitationOf(interview), {
-          name: c.name, companyName: from, link: interviews.linkFor(change), validUntil: day(change.expiresAt), message: r.message || ''
-        }, { mtId1: company, strict: false });
-        // The system sender takes html only (no plain-text part).
-        await runAction(builtins.sendEmail, { to: [c.email], subject: mail.subject, html: mail.html });
-        sent++;
-      } catch (err) {
-        notSent.push(c.name + ' <' + c.email + '>: ' + (err && err.message || 'could not be sent'));
-      }
+    for (var i = 0; i < live.length; i++) {
+      var c = people[live[i].candidateId];
+      if (!c) continue;
+      var problem = await mailInvite(interview, c, live[i], note || r.message, from, company);
+      if (problem) { notSent.push(problem); continue; }
+      sent++;
+      await interviews.addEvent(live[i].id, 'reminded', null, { by: system.user && (system.user.name || system.user.email) || '' });
     }
-    await factory.table('interview_rollouts').where({ id: id }).update({ sentCount: sent, notSent: notSent.length ? notSent.join('\n') : null });
+    var said = 'Reminded ' + sent + (sent === 1 ? ' candidate' : ' candidates') + '.';
+    if (expired) said += ' ' + expired + ' with an expired link were left out — add them again for a new link.';
+    if (notSent.length) said += ' Not sent: ' + notSent.join('; ');
+    return { message: said };
   }
 });
 
