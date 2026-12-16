@@ -37,30 +37,42 @@ const ICONS = {
   form: icon(rect({ x: 3, y: 3, width: 18, height: 18, rx: 2 }), 'M3 9h18M9 21V9')
 }
 
+/**
+ * The groups Home shows, in this order — each place's `group`. Inside a group
+ * the places keep the menu's order (Configure UI → Menu).
+ */
+export const GROUPS = ['Your interviews', 'Hiring', 'Records', 'Automation', 'Settings']
+
+/** Places sorted into GROUPS' order, each group keeping the order it was given in. */
+export function byGroup(places) {
+  const rank = (p) => { const i = GROUPS.indexOf(p.group); return i === -1 ? GROUPS.length : i }
+  return places.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p)
+}
+
 /** Every place, in the order Home shows them when Configure UI → Menu sets none. */
 export function appMenu() {
   return [
     { key: 'Home', icon: ICONS.home, path: '/home', description: 'This page.' },
-    { key: 'My interviews', icon: ICONS.video, path: '/my-interviews', description: 'The interviews you have been invited to.' },
-    { key: 'Interviews', icon: ICONS.video, path: '/interviews', description: 'Your interviews and their questions: how long the link works, seconds per question, the invitation email.' },
-    { key: 'Candidates', icon: ICONS.people, path: '/candidates', description: 'Everyone you are hiring: their details, their interviews, results.' },
-    { key: 'Interview rollouts', icon: ICONS.send, path: '/interview-rollouts', description: 'Send an interview to candidates, add more later, remind those who have not started.' },
-    { key: 'Email templates', icon: ICONS.mail, path: '/email-templates', description: 'What your emails say, in the email designer.' },
-    { key: 'Team', icon: ICONS.team, path: '/team', description: 'Recruiters and admins of your company.' },
-    { key: 'Tasks', icon: ICONS.tasks, path: '/tasks', description: 'The sample form this app started with.' },
-    { key: 'Flows', icon: ICONS.flows, path: '/flows', description: 'Forms one after another.' },
-    { key: 'Switch company', icon: ICONS.switch, path: '/select', description: 'Work in another company.' },
-    { key: 'Connections', icon: ICONS.plug, path: '/settings/connections', description: 'Where recordings are stored (S3, Google Drive) and the other systems this app reaches.' },
-    { key: 'Admin', icon: ICONS.shield, path: authPath('userRoles'), description: 'People and their roles.' },
-    { key: 'Configure UI', icon: ICONS.sliders, path: '/configure', description: 'Forms, the menu and flows.' },
-    { key: 'App settings', icon: ICONS.gear, path: '/settings/app', description: 'This install\'s own settings: databases, mail, folders.' }
+    { key: 'My interviews', group: 'Your interviews', icon: ICONS.video, path: '/my-interviews', description: 'The interviews you have been invited to.' },
+    { key: 'Interviews', group: 'Hiring', icon: ICONS.video, path: '/interviews', description: 'Your interviews and their questions: how long the link works, seconds per question, the invitation email.' },
+    { key: 'Candidates', group: 'Hiring', icon: ICONS.people, path: '/candidates', description: 'Everyone you are hiring: their details, their interviews, results.' },
+    { key: 'Interview rollouts', group: 'Hiring', icon: ICONS.send, path: '/interview-rollouts', description: 'Send an interview to candidates, add more later, remind those who have not started.' },
+    { key: 'Email templates', group: 'Hiring', icon: ICONS.mail, path: '/email-templates', description: 'What your emails say, in the email designer.' },
+    { key: 'Team', group: 'Hiring', icon: ICONS.team, path: '/team', description: 'Recruiters and admins of your company.' },
+    { key: 'Tasks', group: 'Records', icon: ICONS.tasks, path: '/tasks', description: 'The sample form this app started with.' },
+    { key: 'Flows', group: 'Automation', icon: ICONS.flows, path: '/flows', description: 'Forms one after another.' },
+    { key: 'Switch company', group: 'Settings', icon: ICONS.switch, path: '/select', description: 'Work in another company.' },
+    { key: 'Connections', group: 'Settings', icon: ICONS.plug, path: '/settings/connections', description: 'Where recordings are stored (S3, Google Drive) and the other systems this app reaches.' },
+    { key: 'Admin', group: 'Settings', icon: ICONS.shield, path: authPath('userRoles'), description: 'People and their roles.' },
+    { key: 'Configure UI', group: 'Settings', icon: ICONS.sliders, path: '/configure', description: 'Forms, the menu and flows.' },
+    { key: 'App settings', group: 'Settings', icon: ICONS.gear, path: '/settings/app', description: 'This install\'s own settings: databases, mail, folders.' }
   ]
 }
 
 /** The forms added to the menu from Configure UI ("form:<key>"), as places. */
 export function formPlaces(menuKeys) {
   return (menuKeys || []).filter((k) => k.startsWith(FORM_MENU_PREFIX)).map((key) => ({
-    key, icon: ICONS.form, path: '/forms/' + key.slice(FORM_MENU_PREFIX.length), description: 'A form added to the menu.'
+    key, group: 'Records', icon: ICONS.form, path: '/forms/' + key.slice(FORM_MENU_PREFIX.length), description: 'A form added to the menu.'
   }))
 }
 

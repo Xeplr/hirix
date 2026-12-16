@@ -95,7 +95,7 @@ function about(encrypt, decrypt) {
     XEPLR_EMAIL_MIGRATIONS: { kind: 'derived', from: [], derive: function() { return './migrations-email'; },
       label: 'Email templates this app ships', locked: 'The interview invitation every company starts from (Email templates).' },
 
-    XEPLR_DATA_DIR: { where: 'path', label: 'Data folder', help: 'Absolute path, e.g. /var/lib/hirix/data. Every company\'s files live in their own folder under it.' },
+    XEPLR_DATA_DIR: { where: 'path', label: 'Data folder', help: 'Absolute path, e.g. /var/lib/intervw/data. Every company\'s files live in their own folder under it.' },
     LOG_DIR: { optional: true, label: 'Log folder', help: 'Empty means ./logs.' },
 
     AUTH_SUPER_ADMIN_EMAIL: { label: 'Super Admin email', help: 'Who signs in first.', validate: notExample },
@@ -155,7 +155,7 @@ function config(apiDir, env, opts) {
     envFile: envFile,
     alsoWrite: underActivate ? [path.join(shared, 'production.env')] : [],
     codeFile: path.join(underActivate ? shared : apiDir, 'SETUP_CODE'),
-    title: 'hirix'
+    title: 'intervw'
   };
 }
 

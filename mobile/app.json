@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Hirix",
+    "name": "intervw",
     "slug": "hirix",
     "scheme": "hirix",
     "version": "1.0.0",
@@ -12,7 +12,7 @@
       "expo-router",
       "expo-status-bar",
       "@react-native-community/datetimepicker",
-      ["expo-camera", { "cameraPermission": "Hirix uses the camera to take photos and read barcodes", "recordAudioAndroid": false, "barcodeScannerEnabled": true }],
+      ["expo-camera", { "cameraPermission": "intervw uses the camera to take photos and read barcodes", "recordAudioAndroid": false, "barcodeScannerEnabled": true }],
       ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
     ]
   }

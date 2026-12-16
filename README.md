@@ -1,4 +1,4 @@
-# hirix
+# intervw
 
 An xeplr application, created by [`@xeplr/cli`](https://www.npmjs.com/package/@xeplr/cli).
 
