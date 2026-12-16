@@ -121,8 +121,11 @@ test('the details are saved through xeplr\'s form routes for that link, tied to 
     dateOfBirth: '2002-03-14', address: '12 MG Road, Bengaluru 560001', resume: stored,
     collegeName: 'DTU', course: 'B.Tech', academicYear: '4th_year', branch: 'Computer Science'
   };
-  // Address and resume are required. (An EMPTY string still passes the server's
-  // check — @xeplr/schema-handler counts '' as given; the browser asks first.)
+  // Address and resume are required — left out, or sent EMPTY as a form does
+  // for a box left blank (@xeplr/schema-handler 1.1, through factory 3.9).
+  var blank = await fetch(form + '/records/candidate_profile_edit/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values: Object.assign({}, values, { address: '  ', resume: '' }) }) });
+  assert.notEqual(blank.status, 200, 'an empty address and resume are refused too');
+  assert.match(JSON.stringify(await blank.json()), /address/);
   var without = Object.assign({}, values); delete without.address; delete without.resume;
   var missing = await fetch(form + '/records/candidate_profile_edit/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values: without }) });
   assert.notEqual(missing.status, 200, 'address and resume are asked for');
