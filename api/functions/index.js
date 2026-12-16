@@ -48,6 +48,7 @@ var { register } = require('@xeplr/actions');
 // The video interviews' screens: interviews, candidates (their link, timeline, buttons).
 require('../screens/interview/interview.functions');
 require('../screens/candidate/candidate.functions');
+require('../screens/candidate_profile/candidate-profile.functions');
 require('../screens/interview_rollout/interview-rollout.functions');
 require('../screens/interview_invite/interview-invite.functions');
 require('../screens/my_interview/my-interview.functions');

@@ -88,13 +88,14 @@
       "props": {
         "label": "Time to think (seconds)",
         "name": "thinkSeconds",
-        "required": true,
+        "required": false,
         "default": 30,
         "validation": {
           "min": 0,
           "max": 600,
           "integer": true
-        }
+        },
+        "hidden": true
       }
     },
     {
@@ -108,11 +109,31 @@
       "props": {
         "label": "Time to answer (seconds)",
         "name": "answerSeconds",
-        "required": true,
+        "required": false,
         "default": 120,
         "validation": {
           "min": 10,
           "max": 1800,
+          "integer": true
+        },
+        "hidden": true
+      }
+    },
+    {
+      "id": "seconds",
+      "type": "number",
+      "x": 0.36,
+      "y": 0.37,
+      "w": 0.6,
+      "h": 0.08,
+      "z": 7,
+      "props": {
+        "label": "Seconds for this question",
+        "name": "seconds",
+        "placeholder": "Empty: the interview's",
+        "validation": {
+          "min": 10,
+          "max": 600,
           "integer": true
         }
       }

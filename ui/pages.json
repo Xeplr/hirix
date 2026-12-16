@@ -4,6 +4,11 @@
   ],
   "documents": [
     {
+      "path": "/home",
+      "menu": "Home",
+      "screen": "home_board"
+    },
+    {
       "path": "/tasks",
       "menu": "Tasks",
       "screen": "task_list"
@@ -98,11 +103,6 @@
     }
   ],
   "webOnly": [
-    {
-      "path": "/home",
-      "menu": "Home",
-      "reason": "The starter page that proves sign-in and the API work — replace it with your first page."
-    },
     {
       "path": "/configure/flows/:flow",
       "reason": "The flow designer is a tool for building, used on a computer."

@@ -113,9 +113,9 @@ Every one of these checks the same sign-in token, so one login covers them all.
 - **Tasks** — a sample built from screens: a list, and a form it opens on a page of its own, saved into an ordinary `tasks` table. The form is filled in over three steps and uses every control there is — text, a dropdown, radio buttons, a tick box, a date, a date and time, several tags at once, and a file.
 - **App settings** — in the settings menu, for Super Admin: every setting the install runs with (its env file), changed in place; the app restarts into the change, and every change is recorded (`@xeplr/setup`, `@xeplr/ui-setup`). Before the first setup the API serves a setup page instead — see Production.
 - **Connections** — in the settings menu, for admins: the systems this app reads from and writes to — a Google Sheet (upload the Google key file; it says which address to share each sheet with), a Shopify store, a database, another system's API, an S3 bucket. "Add a connection" asks *what* first, then only that type's fields; passwords and keys are stored encrypted and never shown again. A flow step or a job names a saved connection and gets its login only while it runs (`@xeplr/connections`, `@xeplr/ui-connections`).
-- **Configure UI** — in the settings menu, for Super Admin: every form (make one, design it, publish it, add it to the side rail), every flow (screens one after another — each screen's events, and where it goes next) and the side rail itself (rename, reorder, hide).
+- **Configure UI** — in the settings menu, for Super Admin: every form (make one, design it, publish it, add it to Home), every flow (screens one after another — each screen's events, and where it goes next) and the side rail itself (rename, reorder, hide).
 - **Video interviews** — Interviews, Candidates, Team, My interviews and the recorded sitting (see "Video interviews" below).
-- **Flows** — in the side rail: the journeys people can start, run by `@xeplr/workflow-api` inside the API.
+- **Flows** — a tile on Home: the journeys people can start, run by `@xeplr/workflow-api` inside the API.
 - **A phone app** — `mobile/` (Expo): every form added to the menu, its list, add / edit, its buttons and the journeys, drawn natively from what the server holds — no screen code, nothing to change when a form is added (see `mobile/README.md`).
 - **Functions** — `api/functions/`: your code, registered by event and picked by name in a screen's events or a flow step (see "Functions" below).
 
@@ -148,6 +148,10 @@ A company asks a candidate a few questions; the candidate answers on camera in o
 
 Taking an interview needs no account: the link (`INTERVIEW_LINK_URL/<token>`) works for one sitting until it expires. A candidate who signs up with the same email also sees it under My interviews. Someone who signs up to *hire* starts as a Candidate and adds their company ("Hiring? Add your company"), which makes them its CompanyAdmin.
 
+**Before the video: the candidate's details.** When the interview has **Ask for the candidate's details first** ticked (on unless switched off), the link opens a short form first — contact number, college, course, year, branch, aggregate % and the college ID card (the `candidate_profile_edit` screen; change its fields in Configure UI → Forms). Name and email come from the link. It is sent once per candidate: a later round's link goes straight to the video. Recruiters see it on the candidate's page under **Details they sent**. Saved by xeplr's own form routes for that link only (`/api/interview-form/<token>`, `api/routes/candidateForm.js`).
+
+**One timer per question.** No time to think first: each question has one clock — the question's own **Seconds for this question**, else the interview's **Seconds per question** (default 50). The camera is large with the question beside it; **Next question →** moves on early, and when the time is up the next question starts by itself.
+
 **The sitting.** Google Chrome or Microsoft Edge on a computer (only they can tell a second screen is attached), camera and microphone on, one screen, full screen. Leaving the tab or full screen, a second screen appearing or the camera stopping is put on the timeline and, as the interview says (`onLeave`), noted or ends the sitting. One video for the whole sitting, sent in pieces as it records (`/api/interview-session/:token`), so a crash keeps what was sent.
 
 **Where recordings go** — per interview, **Store recordings in**: a saved connection (Settings → Connections):
@@ -159,10 +163,24 @@ Taking an interview needs no account: the link (`INTERVIEW_LINK_URL/<token>`) wo
 
 The candidate page shows *stored*, or the error and a retry.
 
+## Home: a tile for every place
+
+There is **no side rail**. **Home** shows a tile for every place you may open — Interviews, Candidates, Interview rollouts, Email templates, Team, Connections, … — each with a line on what it is for; the logo in the top bar brings you back. Who sees which tile is the menu's roles; rename and reorder them in Configure UI → Menu. The admin places are in the settings menu (top right) too.
+
+## Interview rollouts: one per opening
+
+**Interview rollouts** (Hiring) sends an interview to candidates: each gets their own link by email. A rollout **stays open** — keep one per opening:
+
+- **Add candidates** (on the rollout's page): tick candidates not in it yet, or type new people's name and email (a new candidate is made; an email already on the Candidates list is that candidate). Only they are sent the invitation, with the rollout's message and extra questions. Nobody gets a second link from the same rollout.
+- **Remind**: sends the invitation again, with their **same** link, to everyone in it who has not started and whose link still works; you may add a line. Those whose link expired are named — add them again for a new link.
+- **Results** shows everyone in it, first batch and later ones together.
+
 ## Email templates
 
-What the emails say is designed in the **email designer**, not in code: **Email templates** (Hiring, in the side rail) lists the emails this app sends — today the **Interview invitation** an Interview rollout sends each candidate — and a row opens the designer on it. The values it can use are offered as you type `{{`: the candidate's name, your company's name, their own link, the day it stops working, and the rollout's message.
+What the emails say is designed in the **email designer**, not in code: **Email templates** (a tile on Home) lists the emails this app sends — today the **Interview invitation** an Interview rollout sends each candidate — and a row opens the designer on it. The values it can use are offered as you type `{{`: the candidate's name, your company's name, their own link, the day it stops working, and the rollout's message.
 
+- **Which email an interview sends:** the interview's **Invitation email** (a dropdown of your company's emails; empty = **Interview invitation**). Every rollout of that interview sends it.
+- **More emails:** on the Email templates list, a row's **⋯ → Make a copy…** makes a new email of your company from that one, under the name you give; open it to change what it says, then pick it on an interview. **⋯ → Remove** takes away one of your own (your own wording of a default brings the default back; an email an interview still sends is kept until another is picked there). A rollout whose interview's email is gone is refused before anyone is sent anything.
 - **Every company starts from the same invitation** (`api/migrations-email/`). The first time a company saves it, it gets **its own copy**; every other company keeps the default. Nobody changes the default from the app — it ships with the app.
 - **Who may edit:** CompanyAdmin and Recruiter (and Super Admin, inside a company). A Candidate never sees it.
 - **Where it is kept:** `@xeplr/email`'s template store, a database of its own (`EMAIL_DB_NAME`, `hirix_email`), created and migrated when the API starts.

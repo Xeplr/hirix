@@ -181,9 +181,9 @@
       "id": "intro",
       "type": "textarea",
       "x": 0.04,
-      "y": 0.655,
+      "y": 0.88,
       "w": 0.92,
-      "h": 0.18,
+      "h": 0.1,
       "z": 8,
       "props": {
         "label": "What candidates read before they start",
@@ -245,18 +245,78 @@
             "label": "Question"
           },
           {
-            "field": "thinkSeconds",
-            "label": "Think (s)"
-          },
-          {
-            "field": "answerSeconds",
-            "label": "Answer (s)"
+            "field": "seconds",
+            "label": "Seconds"
           }
         ]
       },
       "step": {
         "of": "stepper",
         "index": 1
+      }
+    },
+    {
+      "id": "secondsPerQuestion",
+      "type": "number",
+      "x": 0.04,
+      "y": 0.655,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 11,
+      "props": {
+        "label": "Seconds per question",
+        "name": "secondsPerQuestion",
+        "required": true,
+        "default": 50,
+        "validation": {
+          "min": 10,
+          "max": 600,
+          "integer": true
+        }
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
+      }
+    },
+    {
+      "id": "askDetails",
+      "type": "checkbox",
+      "x": 0.5125,
+      "y": 0.67,
+      "w": 0.4475,
+      "h": 0.06,
+      "z": 12,
+      "props": {
+        "label": "Ask for the candidate's details first",
+        "name": "askDetails",
+        "default": true
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
+      }
+    },
+    {
+      "id": "invitationEmail",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 0.775,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 13,
+      "props": {
+        "label": "Invitation email",
+        "name": "invitationEmail",
+        "placeholder": "Interview invitation (the default)",
+        "data": {
+          "source": "function",
+          "function": "emailTemplateOptions"
+        }
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
       }
     }
   ],

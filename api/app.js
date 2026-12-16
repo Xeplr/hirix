@@ -54,7 +54,11 @@ function buildApp(extraRoutes, opts) {
       // + '/api/google-drive-callback': where Google sends the browser back
       // after "Sign in with Google" (routes/googleDrive.js) — its signed
       // state is the key.
-      publicPaths: ['/health', '/api/interview-session', '/api/recording-play', '/api/google-drive-callback']
+      // + '/api/interview-form': the candidate's details form, before the video,
+      // saved by @xeplr/factory's own router behind the link's gate
+      // (routes/candidateForm.js) — the link's token is the key, and it allows
+      // saving that one form only.
+      publicPaths: ['/health', '/api/interview-session', '/api/recording-play', '/api/google-drive-callback', '/api/interview-form']
     },
     log: { logDir: process.env.LOG_DIR || './logs' },
     // Puts the request's x-company-id on every query: rows are
@@ -68,6 +72,9 @@ function buildApp(extraRoutes, opts) {
       // A CANDIDATE'S INTERVIEW — public (see publicPaths above): the
       // questions, the video arriving in pieces, the timeline, the finish.
       '/api/interview-session': require('./routes/interviewSession'),
+      // THE CANDIDATE'S DETAILS, before the video — public (see publicPaths):
+      // xeplr's form router behind the link's gate (routes/candidateForm.js).
+      '/api/interview-form': require('./routes/candidateForm'),
 
       // WATCHING A RECORDING on the candidate's page (routes/recordings.js):
       // /api/recordings/:id/watch — signed in, this company's candidate, its

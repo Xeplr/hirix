@@ -12,7 +12,7 @@
       "id": "tabs",
       "type": "stepper",
       "x": 0.04,
-      "y": 0.02,
+      "y": 0.12,
       "w": 0.92,
       "h": 0.07,
       "z": 1,
@@ -34,7 +34,7 @@
       "id": "details",
       "type": "details",
       "x": 0.04,
-      "y": 0.1,
+      "y": 0.2,
       "w": 0.92,
       "h": 0.6,
       "z": 2,
@@ -52,7 +52,7 @@
       "id": "results",
       "type": "list",
       "x": 0.04,
-      "y": 0.1,
+      "y": 0.2,
       "w": 0.92,
       "h": 0.6,
       "z": 3,
@@ -98,6 +98,67 @@
           }
         ],
         "empty": "No candidates in this rollout."
+      }
+    },
+    {
+      "id": "more",
+      "type": "buttons",
+      "x": 0.04,
+      "y": 0.02,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 4,
+      "props": {
+        "title": "",
+        "buttons": [
+          {
+            "id": "addCandidates",
+            "label": "Add candidates",
+            "action": "addToRollout",
+            "variant": "primary",
+            "ask": {
+              "title": "Send this rollout to more candidates",
+              "wide": true,
+              "fields": [
+                {
+                  "name": "candidateIds",
+                  "label": "From your candidates",
+                  "type": "checklist",
+                  "optionsFrom": "rolloutAddable"
+                },
+                {
+                  "name": "newPeople",
+                  "label": "Or new people",
+                  "type": "rows",
+                  "rowLabel": "Person",
+                  "addLabel": "Add another",
+                  "max": 50,
+                  "fields": [
+                    {
+                      "name": "name",
+                      "label": "Name",
+                      "type": "text"
+                    },
+                    {
+                      "name": "email",
+                      "label": "Email",
+                      "type": "text"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "remind",
+            "label": "Remind",
+            "action": "remindRollout",
+            "ask": {
+              "title": "Remind everyone who hasn't started",
+              "note": "A line to add to the email (optional)"
+            }
+          }
+        ]
       }
     }
   ],

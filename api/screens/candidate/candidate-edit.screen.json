@@ -552,6 +552,44 @@
         ],
         "empty": "Not sent any interview yet — send one from Interview rollouts."
       }
+    },
+    {
+      "id": "profile",
+      "type": "list",
+      "x": 0.04,
+      "y": 0.605,
+      "w": 0.92,
+      "h": 0.2,
+      "z": 61,
+      "props": {
+        "title": "Details they sent",
+        "pageSize": 5,
+        "actions": [],
+        "source": "candidate_profiles",
+        "belongsTo": "candidateId",
+        "editScreen": "candidate_profile_edit",
+        "openIn": "popup",
+        "rowOpen": true,
+        "columns": [
+          {
+            "field": "contactNumber",
+            "label": "Contact number"
+          },
+          {
+            "field": "collegeName",
+            "label": "College"
+          },
+          {
+            "field": "course",
+            "label": "Course"
+          },
+          {
+            "field": "aggregatePercentage",
+            "label": "Aggregate %"
+          }
+        ],
+        "empty": "Not sent yet — they fill these in from their interview link, before the video."
+      }
     }
   ],
   "source": "candidates",

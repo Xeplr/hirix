@@ -7,7 +7,10 @@
      reads as text mysteriously cut off down the left edge rather than as a
      layout problem. 48px: compact, like VS Code's activity bar — it must
      match @xeplr/ui-account's collapsed rail. */
-  --app-rail-width: 48px;
+  /* NO RAIL (2026-12-16): Home's tiles are the way to every place, and
+     NavPage draws its top bar, which sits in the page flow — so no room is
+     kept. Put 48px back if the app brings back drawerItems. */
+  --app-rail-width: 0px;
 }
 
 /* ON A PHONE (below 640px) the rail becomes a bar across the top — see
@@ -411,6 +414,9 @@ a.app-btn { display: inline-block; text-decoration: none; line-height: normal; }
   color: var(--xeplr-text-primary);
 }
 
+/* The details form before the video: one readable column, centred. */
+.app-interview-details { max-width: 860px; margin: 0 auto; }
+
 /* The candidate's recording, above their form (pages/RecordingPlayer.jsx):
    the same 800px column as the form, theme colours only. */
 .app-recording {
@@ -488,7 +494,8 @@ a.app-btn { display: inline-block; text-decoration: none; line-height: normal; }
 .app-gdrive-note code { font-size: 12.5px; padding: 1px 5px; border-radius: 4px; background: var(--xeplr-bg-secondary); border: 1px solid var(--xeplr-border-primary); color: var(--xeplr-text-primary); }
 
 @media (max-width: 640px) {
-  .app { padding-left: 0; padding-top: var(--xeplr-nav-bar-height, 52px); }
+  /* The top bar is in the page flow (no rail, no fixed phone bar): no room kept. */
+  .app { padding-left: 0; padding-top: 0; }
   .app-gdrive { padding: 14px 12px; }
   .app-gdrive-row { flex-direction: column; align-items: stretch; }
   .app-gdrive-btn { width: 100%; }

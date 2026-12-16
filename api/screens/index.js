@@ -26,6 +26,8 @@ module.exports = {
   // Publish order is worked out for you: a table before the dropdowns that
   // point at it, lists last.
   documents: [
+    // HOME: the way to every place, as tiles (ui/src/pages/Home.jsx hands in the menu).
+    require('./home/home-board.screen.json'),
     require('./task/task-edit.screen.json'),
     require('./task/task-list.screen.json'),
     // VIDEO INTERVIEWS. An interview and its questions (a sub-table on the
@@ -35,6 +37,10 @@ module.exports = {
     require('./interview/interview-list.screen.json'),
     require('./interview_question/interview-question-edit.screen.json'),
     require('./interview_question/interview-question-list.screen.json'),
+    // The candidate's details, sent from their link before the video (once per
+    // candidate; routes/candidateForm.js), shown on their page.
+    require('./candidate_profile/candidate-profile-edit.screen.json'),
+    require('./candidate_profile/candidate-profile-list.screen.json'),
     require('./candidate/candidate-edit.screen.json'),
     require('./candidate/candidate-list.screen.json'),
     // An interview sent to many candidates at once (2026-12-15): each gets a
@@ -67,6 +73,7 @@ module.exports = {
     require('./interview/interview.model'),
     require('./interview_question/interview-question.model'),
     require('./candidate/candidate.model'),
+    require('./candidate_profile/candidate-profile.model'),
     require('./interview_rollout/interview-rollout.model'),
     require('./interview_invite/interview-invite.model'),
     require('./team_member/team-member.model')
