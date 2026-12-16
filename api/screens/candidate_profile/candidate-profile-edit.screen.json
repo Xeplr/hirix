@@ -21,75 +21,45 @@
       }
     },
     {
-      "id": "candidateId",
-      "type": "dropdown",
+      "id": "intro",
+      "type": "label",
       "x": 0.04,
-      "y": 0.15,
-      "w": 0.4475,
-      "h": 0.08,
-      "z": 2,
+      "y": 0.11,
+      "w": 0.92,
+      "h": 0.04,
+      "z": 12,
       "props": {
-        "label": "Candidate",
-        "placeholder": "Select…",
-        "data": {
-          "source": "table",
-          "table": "candidates"
-        },
-        "name": "candidateId",
-        "hidden": true
+        "text": "About two minutes. Then the video interview starts on the next screen.",
+        "variant": "text"
       }
     },
     {
       "id": "fullName",
       "type": "text",
-      "x": 0.5125,
+      "x": 0.04,
       "y": 0.15,
       "w": 0.4475,
       "h": 0.08,
       "z": 3,
       "props": {
-        "label": "Full Name",
+        "label": "Name",
         "name": "fullName",
         "required": true,
         "validation": {
           "maxLength": 120
-        },
-        "default": "{params.name}"
-      }
-    },
-    {
-      "id": "email",
-      "type": "text",
-      "x": 0.04,
-      "y": 0.27,
-      "w": 0.4475,
-      "h": 0.08,
-      "z": 4,
-      "props": {
-        "label": "Email Address",
-        "inputType": "email",
-        "placeholder": "name@example.com",
-        "validation": {
-          "maxLength": 254,
-          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$",
-          "patternMessage": "Enter an email address, like name@example.com"
-        },
-        "preset": "email",
-        "name": "email",
-        "required": true,
-        "default": "{params.email}"
+        }
       }
     },
     {
       "id": "contactNumber",
       "type": "text",
-      "x": 0.04,
-      "y": 0.27,
+      "x": 0.5125,
+      "y": 0.15,
       "w": 0.4475,
       "h": 0.08,
       "z": 5,
       "props": {
-        "label": "Contact Number",
+        "label": "Contact number",
         "inputType": "tel",
         "placeholder": "+1 555 010 9999",
         "validation": {
@@ -103,15 +73,80 @@
       }
     },
     {
+      "id": "dateOfBirth",
+      "type": "date",
+      "x": 0.04,
+      "y": 0.27,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 13,
+      "props": {
+        "label": "Date of birth",
+        "name": "dateOfBirth",
+        "preset": "dateOfBirth",
+        "required": true,
+        "validation": {
+          "notFuture": true
+        }
+      }
+    },
+    {
+      "id": "address",
+      "type": "textarea",
+      "x": 0.04,
+      "y": 0.39,
+      "w": 0.92,
+      "h": 0.12,
+      "z": 14,
+      "props": {
+        "label": "Address",
+        "name": "address",
+        "required": true,
+        "placeholder": "House, street, city, PIN code",
+        "validation": {
+          "maxLength": 500
+        }
+      }
+    },
+    {
+      "id": "resume",
+      "type": "file",
+      "x": 0.04,
+      "y": 0.55,
+      "w": 0.92,
+      "h": 0.1,
+      "z": 15,
+      "props": {
+        "label": "Resume",
+        "name": "resume",
+        "accept": ".pdf,.doc,.docx",
+        "maxSize": 10,
+        "required": true
+      }
+    },
+    {
+      "id": "education",
+      "type": "label",
+      "x": 0.04,
+      "y": 0.69,
+      "w": 0.92,
+      "h": 0.05,
+      "z": 16,
+      "props": {
+        "text": "Education",
+        "variant": "subheading"
+      }
+    },
+    {
       "id": "collegeName",
       "type": "text",
       "x": 0.04,
-      "y": 0.39,
+      "y": 0.75,
       "w": 0.4475,
       "h": 0.08,
       "z": 6,
       "props": {
-        "label": "College Name",
+        "label": "College name",
         "name": "collegeName",
         "required": true,
         "validation": {
@@ -123,12 +158,12 @@
       "id": "course",
       "type": "text",
       "x": 0.5125,
-      "y": 0.39,
+      "y": 0.75,
       "w": 0.4475,
       "h": 0.08,
       "z": 7,
       "props": {
-        "label": "Course / Degree",
+        "label": "Course / degree",
         "name": "course",
         "required": true,
         "placeholder": "B.Tech, BCA, MCA…",
@@ -141,12 +176,12 @@
       "id": "academicYear",
       "type": "dropdown",
       "x": 0.04,
-      "y": 0.51,
+      "y": 0.87,
       "w": 0.4475,
       "h": 0.08,
       "z": 8,
       "props": {
-        "label": "Current Academic Year",
+        "label": "Current academic year",
         "placeholder": "Select…",
         "data": {
           "source": "static",
@@ -185,12 +220,12 @@
       "id": "branch",
       "type": "text",
       "x": 0.5125,
-      "y": 0.51,
+      "y": 0.87,
       "w": 0.4475,
       "h": 0.08,
       "z": 9,
       "props": {
-        "label": "Branch / Specialization",
+        "label": "Branch / specialization",
         "name": "branch",
         "required": true,
         "placeholder": "Computer Science, Electronics…",
@@ -200,10 +235,52 @@
       }
     },
     {
+      "id": "candidateId",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 0.99,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 2,
+      "props": {
+        "label": "Candidate",
+        "placeholder": "Select…",
+        "data": {
+          "source": "table",
+          "table": "candidates"
+        },
+        "name": "candidateId",
+        "hidden": true
+      }
+    },
+    {
+      "id": "email",
+      "type": "text",
+      "x": 0.5125,
+      "y": 0.99,
+      "w": 0.4475,
+      "h": 0.08,
+      "z": 4,
+      "props": {
+        "label": "Email Address",
+        "inputType": "email",
+        "placeholder": "name@example.com",
+        "validation": {
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$",
+          "patternMessage": "Enter an email address, like name@example.com"
+        },
+        "preset": "email",
+        "name": "email",
+        "required": true,
+        "default": "{params.email}"
+      }
+    },
+    {
       "id": "aggregatePercentage",
       "type": "number",
       "x": 0.04,
-      "y": 0.63,
+      "y": 1.11,
       "w": 0.4475,
       "h": 0.08,
       "z": 10,
@@ -216,36 +293,25 @@
         },
         "preset": "percentage",
         "name": "aggregatePercentage",
-        "required": true
+        "required": false,
+        "hidden": true
       }
     },
     {
       "id": "collegeIdCard",
       "type": "file",
-      "x": 0.04,
-      "y": 0.75,
-      "w": 0.92,
-      "h": 0.1,
+      "x": 0.5125,
+      "y": 1.11,
+      "w": 0.4475,
+      "h": 0.08,
       "z": 11,
       "props": {
         "label": "College ID Card",
         "accept": ".pdf,.png,.jpg,.jpeg",
         "maxSize": 5,
         "name": "collegeIdCard",
-        "required": true
-      }
-    },
-    {
-      "id": "intro",
-      "type": "label",
-      "x": 0.04,
-      "y": 0.11,
-      "w": 0.92,
-      "h": 0.04,
-      "z": 12,
-      "props": {
-        "text": "About two minutes. Then the video interview starts on the next screen.",
-        "variant": "text"
+        "required": false,
+        "hidden": true
       }
     }
   ],
