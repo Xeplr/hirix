@@ -26,7 +26,7 @@
 //     candidates and that mail is set up; refuses changing one already sent.
 //   sendRollout (afterSave) — for each candidate: the interview, a new
 //     private link (token), the extra questions, then the invitation mail
-//     (the "Interview invitation" template, @xeplr/email's store: the company's
+//     (the interview's "Invitation email", else the "Interview invitation" template, @xeplr/email's store: the company's
 //     own copy from Email templates, else the one every company starts from,
 //     migrations-email/; sent with @xeplr/actions' sendEmail through the
 //     install's mail server). Counts what went out.
@@ -47,9 +47,11 @@ var interviews = require('../../interviews');
 
 var email = require('@xeplr/email');
 
-// The template's name in the store (Email templates). The company's own copy
-// wins over the default (migrations-email/hirix_email_0001_interview_invitation.sql).
-var INVITATION = 'Interview invitation';
+// WHICH EMAIL: the interview's "Invitation email" (a template of the store,
+// Email templates), else "Interview invitation" — the company's own copy
+// first, else the default (migrations-email/hirix_email_0001_interview_invitation.sql).
+var DEFAULT_INVITATION = 'Interview invitation';
+function invitationOf(interview) { return (interview && interview.invitationEmail) || DEFAULT_INVITATION; }
 
 /** The company's name, for the template's {{companyName}}. */
 async function companyName(knex, mtId1) {
@@ -96,6 +98,11 @@ register({
     if (busy.length) ctx.reject('Recording their interview right now: ' + busy.join(', ') + ' — wait until they finish', { field: 'candidateIds' });
 
     if (!mailIsSetUp()) ctx.reject('Email is not set up yet — a Super Admin fills in the mail server in App settings');
+    // The interview's email must still be there — refused before anyone is sent anything.
+    var store = await email.initTemplates();   // started at boot; this hands back the store
+    if (!(await store.get(invitationOf(interview), (ctx.tenant && ctx.tenant.mtId1) || null))) {
+      ctx.reject('"' + interview.name + '" sends the email "' + invitationOf(interview) + '", which no longer exists — pick another on the interview', { field: 'interviewId' });
+    }
 
     v.extraQuestions = String(v.extraQuestions || '').trim() || null;
     v.message = String(v.message || '').trim() || null;
@@ -147,7 +154,7 @@ register({
 
       try {
         // strict: false — the message is optional (empty stays empty).
-        var mail = await email.renderTemplate(INVITATION, {
+        var mail = await email.renderTemplate(invitationOf(interview), {
           name: c.name, companyName: from, link: interviews.linkFor(change), validUntil: day(change.expiresAt), message: r.message || ''
         }, { mtId1: company, strict: false });
         // The system sender takes html only (no plain-text part).

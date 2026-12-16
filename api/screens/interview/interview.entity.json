@@ -69,6 +69,16 @@
       "default": true
     },
     {
+      "label": "Invitation email",
+      "name": "invitationEmail",
+      "type": "dropdown",
+      "data": {
+        "source": "function",
+        "function": "emailTemplateOptions"
+      },
+      "placeholder": "Interview invitation (the default)"
+    },
+    {
       "label": "Leaving the page",
       "name": "onLeave",
       "type": "radio",

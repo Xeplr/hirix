@@ -181,9 +181,9 @@
       "id": "intro",
       "type": "textarea",
       "x": 0.04,
-      "y": 0.775,
+      "y": 0.88,
       "w": 0.92,
-      "h": 0.18,
+      "h": 0.1,
       "z": 8,
       "props": {
         "label": "What candidates read before they start",
@@ -291,6 +291,28 @@
         "label": "Ask for the candidate's details first",
         "name": "askDetails",
         "default": true
+      },
+      "step": {
+        "of": "stepper",
+        "index": 0
+      }
+    },
+    {
+      "id": "invitationEmail",
+      "type": "dropdown",
+      "x": 0.04,
+      "y": 0.775,
+      "w": 0.92,
+      "h": 0.08,
+      "z": 13,
+      "props": {
+        "label": "Invitation email",
+        "name": "invitationEmail",
+        "placeholder": "Interview invitation (the default)",
+        "data": {
+          "source": "function",
+          "function": "emailTemplateOptions"
+        }
       },
       "step": {
         "of": "stepper",

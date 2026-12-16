@@ -167,6 +167,8 @@ The candidate page shows *stored*, or the error and a retry.
 
 What the emails say is designed in the **email designer**, not in code: **Email templates** (Hiring, in the side rail) lists the emails this app sends — today the **Interview invitation** an Interview rollout sends each candidate — and a row opens the designer on it. The values it can use are offered as you type `{{`: the candidate's name, your company's name, their own link, the day it stops working, and the rollout's message.
 
+- **Which email an interview sends:** the interview's **Invitation email** (a dropdown of your company's emails; empty = **Interview invitation**). Every rollout of that interview sends it.
+- **More emails:** on the Email templates list, a row's **⋯ → Make a copy…** makes a new email of your company from that one, under the name you give; open it to change what it says, then pick it on an interview. **⋯ → Remove** takes away one of your own (your own wording of a default brings the default back; an email an interview still sends is kept until another is picked there). A rollout whose interview's email is gone is refused before anyone is sent anything.
 - **Every company starts from the same invitation** (`api/migrations-email/`). The first time a company saves it, it gets **its own copy**; every other company keeps the default. Nobody changes the default from the app — it ships with the app.
 - **Who may edit:** CompanyAdmin and Recruiter (and Super Admin, inside a company). A Candidate never sees it.
 - **Where it is kept:** `@xeplr/email`'s template store, a database of its own (`EMAIL_DB_NAME`, `hirix_email`), created and migrated when the API starts.
