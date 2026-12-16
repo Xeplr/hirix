@@ -576,16 +576,16 @@
             "label": "Contact number"
           },
           {
+            "field": "dateOfBirth",
+            "label": "Date of birth"
+          },
+          {
             "field": "collegeName",
             "label": "College"
           },
           {
             "field": "course",
             "label": "Course"
-          },
-          {
-            "field": "aggregatePercentage",
-            "label": "Aggregate %"
           }
         ],
         "empty": "Not sent yet — they fill these in from their interview link, before the video."

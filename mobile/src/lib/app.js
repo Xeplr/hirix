@@ -8,7 +8,7 @@ import Constants from 'expo-constants'
 import { authFetch, authFetchFile } from '@xeplr/ui-account/native'
 import { createFactoryApi, createFlowsApi } from '@xeplr/ui-factory/model'
 
-export const APP_NAME = 'Hirix'
+export const APP_NAME = 'intervw'
 
 /**
  * The server this build is for — EXPO_PUBLIC_SERVER_URL, written in when the

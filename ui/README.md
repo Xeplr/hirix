@@ -1,4 +1,4 @@
-# hirix — ui
+# intervw — ui
 
 The React app (Vite), using `@xeplr/ui-account` for sign-in and the app shell and `@xeplr/ui-factory` for forms.
 
@@ -28,7 +28,7 @@ npm run build     # → dist/
 
 - `authFetch` returns the **parsed body**, not a Response — no `.json()`.
 - **Every place is a Home tile** (`src/menu.jsx` `appMenu()`): give it a **key** that exists as a menu row (or it is dropped silently), an **icon**, its **path** and a one-line **description**. Who sees it and its order come from the menu rows (`sortOrder`, then Configure UI → Menu).
-- **The xeplr X** is the sample logo, tab icon and phone icon: `public/logo.png`, `public/logo-wide.png`, `public/favicon.png`, `public/apple-touch-icon.png`. Replace the files with your own. The rail's top button is ☰; an open menu closes on a click outside it.
+- **intervw's logo** is in `public/`: `logo-wide.png` (the mark and the word — the top bar), `logo.png` (the mark), `favicon.png` (the tab), `apple-touch-icon.png` (a phone's home screen, on white). Made from intervw's square icon, the white made transparent. The rail's top button is ☰; an open menu closes on a click outside it.
 - No side rail: `--app-rail-width` in `src/index.css` is 0 (the top bar sits in the page). Bring back `drawerItems` and it must be 48px again.
 - **Phones work without extra code.** The top bar is the same on a phone, and Home's tiles go two to a row. Forms and lists made in the designer stack themselves (`@xeplr/ui-factory`); tables keep scrolling sideways with their row buttons pinned on screen (`@xeplr/ui-table`). A page you write by hand follows the same rules in the phone block at the bottom of `src/index.css`: inputs 16px or larger (or iOS zooms the page), buttons 44px tall, tables that scroll inside their own box, nothing a fixed width wider than the screen.
 - **Eight themes, each person's own choice**: settings menu (the gear) → Theme — Dark, Medium, Forest, Ocean, Light, Bright, Sand, Slate (`@xeplr/ui-account`), remembered on that browser. So a page written by hand takes its colours from the `--xeplr-*` variables (`var(--xeplr-accent)`, `var(--xeplr-text-primary)`…), never a fixed colour: `.app-btn` and links in `.main` already do.

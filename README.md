@@ -1,4 +1,4 @@
-# hirix
+# intervw
 
 An xeplr application, created by [`@xeplr/cli`](https://www.npmjs.com/package/@xeplr/cli).
 
@@ -148,7 +148,7 @@ A company asks a candidate a few questions; the candidate answers on camera in o
 
 Taking an interview needs no account: the link (`INTERVIEW_LINK_URL/<token>`) works for one sitting until it expires. A candidate who signs up with the same email also sees it under My interviews. Someone who signs up to *hire* starts as a Candidate and adds their company ("Hiring? Add your company"), which makes them its CompanyAdmin.
 
-**Before the video: the candidate's details.** When the interview has **Ask for the candidate's details first** ticked (on unless switched off), the link opens a short form first — contact number, college, course, year, branch, aggregate % and the college ID card (the `candidate_profile_edit` screen; change its fields in Configure UI → Forms). Name and email come from the link. It is sent once per candidate: a later round's link goes straight to the video. Recruiters see it on the candidate's page under **Details they sent**. Saved by xeplr's own form routes for that link only (`/api/interview-form/<token>`, `api/routes/candidateForm.js`).
+**Before the video: the candidate's details.** When the interview has **Ask for the candidate's details first** ticked (on unless switched off), the link opens a short form first — name (filled in from the link), contact number, date of birth, address, resume, and education: college, course, year, branch (the `candidate_profile_edit` screen; change its fields in Configure UI → Forms). The email comes from the link. Aggregate % and the college ID card are no longer asked; their columns and earlier answers stay. It is sent once per candidate: a later round's link goes straight to the video. Recruiters see it on the candidate's page under **Details they sent**. Saved by xeplr's own form routes for that link only (`/api/interview-form/<token>`, `api/routes/candidateForm.js`).
 
 **One timer per question.** No time to think first: each question has one clock — the question's own **Seconds for this question**, else the interview's **Seconds per question** (default 50). The camera is large with the question beside it; **Next question →** moves on early, and when the time is up the next question starts by itself.
 

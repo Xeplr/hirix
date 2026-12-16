@@ -23,7 +23,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           .xeplr-theme-* classes — there is no :root default — so without a
           theme wrapper every var(--xeplr-*) is undefined and the whole UI
           renders unstyled. */}
-      <ThemeProvider>
+      {/* LIGHT by default (the person's call, 2026-12-16) for anyone who has
+          not picked one; a theme picked in the settings menu is remembered
+          on that browser and wins. */}
+      <ThemeProvider theme="light">
         <AccessProvider>
           <App />
         </AccessProvider>

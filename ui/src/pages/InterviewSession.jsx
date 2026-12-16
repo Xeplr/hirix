@@ -104,11 +104,15 @@ export default function InterviewSession() {
     )
   }
   if (!session) return null
-  const details = session.details && !detailsSent ? session.details : null
+  // Their name is shown filled in (they may correct it); the email, given by
+  // the link, is not asked at all ({params.email}).
+  const details = session.details && !detailsSent
+    ? { ...session.details, record: { fullName: (session.details.params && session.details.params.name) || '' } }
+    : null
   return (
     <div className="app-page app-interview">
       {details
-        ? <div className="app-interview-details"><FactoryScreen document={details.screen} params={details.params} {...detailsApi.screenProps} hooks={detailsHooks} /></div>
+        ? <div className="app-interview-details"><FactoryScreen document={details.screen} params={details.params} record={details.record} {...detailsApi.screenProps} hooks={detailsHooks} /></div>
         : <FactoryScreen document={session.screen} recording={recording} />}
     </div>
   )

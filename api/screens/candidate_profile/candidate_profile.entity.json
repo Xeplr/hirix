@@ -10,14 +10,13 @@
       "hidden": true
     },
     {
-      "label": "Full Name",
+      "label": "Name",
       "name": "fullName",
       "type": "text",
       "required": true,
       "validation": {
         "maxLength": 120
-      },
-      "default": "{params.name}"
+      }
     },
     {
       "label": "Email Address",
@@ -31,6 +30,30 @@
       "name": "contactNumber",
       "type": "phone",
       "required": true
+    },
+    {
+      "label": "Date of birth",
+      "name": "dateOfBirth",
+      "type": "dateOfBirth",
+      "required": true
+    },
+    {
+      "label": "Address",
+      "name": "address",
+      "type": "textarea",
+      "required": true,
+      "validation": {
+        "maxLength": 500
+      }
+    },
+    {
+      "label": "Resume",
+      "name": "resume",
+      "type": "file",
+      "accept": ".pdf,.doc,.docx",
+      "maxSize": 10,
+      "required": true,
+      "width": "full"
     },
     {
       "label": "College Name",
@@ -79,16 +102,18 @@
       "label": "Current Aggregate Percentage",
       "name": "aggregatePercentage",
       "type": "percentage",
-      "required": true
+      "required": false,
+      "hidden": true
     },
     {
       "label": "College ID Card",
       "name": "collegeIdCard",
       "type": "file",
-      "required": true,
+      "required": false,
       "accept": ".pdf,.png,.jpg,.jpeg",
       "maxSize": 5,
-      "width": "full"
+      "width": "full",
+      "hidden": true
     }
   ],
   "listColumns": [
@@ -97,6 +122,6 @@
     "contactNumber",
     "collegeName",
     "course",
-    "aggregatePercentage"
+    "dateOfBirth"
   ]
 }

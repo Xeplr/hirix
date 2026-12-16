@@ -49,12 +49,12 @@ function Shell() {
   // @xeplr/ui-account's NavPage draws its top bar.
   return (
     <div className="app">
-      {/* THE XEPLR X until you replace public/logo.png and public/logo-wide.png
-          (and the tab's public/favicon.png) with your own. `logo` is the mark
-          in the phone's top bar and the open menu; `expandedLogo` is the wider
-          wordmark the open menu shows. The rail's top button is ☰. */}
+      {/* intervw's own logo (public/: logo-wide.png = the mark and the word,
+          in the top bar; logo.png = the mark alone; favicon.png and
+          apple-touch-icon.png for the tab and the phone's home screen). The
+          top bar's logo links to Home (homePath). */}
       <NavPage
-        logo="/logo.png"
+        logo="/logo-wide.png"
         expandedLogo="/logo-wide.png"
         notifications={notifications}
         settingsOverrides={settingsOverrides}

@@ -109,23 +109,34 @@ test('the details are saved through xeplr\'s form routes for that link, tied to 
   var form = base + '/api/interview-form/' + l.token + '/factory';
 
   var file = new FormData();
-  file.append('file', new Blob(['%PDF-1.4 id card'], { type: 'application/pdf' }), 'id-card.pdf');
-  var up = await fetch(form + '/files/candidate_profile_edit/collegeIdCard', { method: 'POST', body: file });
+  file.append('file', new Blob(['%PDF-1.4 resume'], { type: 'application/pdf' }), 'resume.pdf');
+  var up = await fetch(form + '/files/candidate_profile_edit/resume', { method: 'POST', body: file });
   var upBody = await up.json();
   assert.equal(up.status, 200, JSON.stringify(upBody));
   var stored = (upBody.dataArray || [upBody])[0].path;
-  assert.ok(stored, 'the ID card is kept');
+  assert.ok(stored, 'the resume is kept');
 
   var values = {
     candidateId: 'someone-else-entirely', fullName: '  Asha   Verma ', email: 'asha@example.com', contactNumber: '+919876543210',
-    collegeName: 'DTU', course: 'B.Tech', academicYear: '4th_year', branch: 'Computer Science', aggregatePercentage: 78, collegeIdCard: stored
+    dateOfBirth: '2002-03-14', address: '12 MG Road, Bengaluru 560001', resume: stored,
+    collegeName: 'DTU', course: 'B.Tech', academicYear: '4th_year', branch: 'Computer Science'
   };
+  // Address and resume are required — left out, or sent EMPTY as a form does
+  // for a box left blank (@xeplr/schema-handler 1.1, through factory 3.9).
+  var blank = await fetch(form + '/records/candidate_profile_edit/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values: Object.assign({}, values, { address: '  ', resume: '' }) }) });
+  assert.notEqual(blank.status, 200, 'an empty address and resume are refused too');
+  assert.match(JSON.stringify(await blank.json()), /address/);
+  var without = Object.assign({}, values); delete without.address; delete without.resume;
+  var missing = await fetch(form + '/records/candidate_profile_edit/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values: without }) });
+  assert.notEqual(missing.status, 200, 'address and resume are asked for');
+  assert.match(JSON.stringify(await missing.json()), /address/);
   var res = await fetch(form + '/records/candidate_profile_edit/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values: values }) });
   var body = await res.json();
   assert.equal(res.status, 200, JSON.stringify(body));
   var row = await k('candidate_profiles').where({ mtId1: COMPANY, collegeName: 'DTU' }).orderBy('recordCreatedDate', 'desc').first();
   assert.equal(row.candidateId, l.person.id, 'tied to the link\'s person, whatever the browser sent');
   assert.equal(row.fullName, 'Asha Verma');
+  assert.deepEqual([row.address, String(row.dateOfBirth).length > 0, row.resume === stored, row.aggregatePercentage], ['12 MG Road, Bengaluru 560001', true, true, null], 'the new questions saved; percentage no longer asked');
 
   var again = await fetch(form + '/records/candidate_profile_edit/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ values: values }) });
   assert.equal(again.status, 422, 'sent once: refused by the form\'s own rule');

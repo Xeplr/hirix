@@ -47,8 +47,8 @@
             "label": "Course / Degree"
           },
           {
-            "field": "aggregatePercentage",
-            "label": "Current Aggregate Percentage"
+            "field": "dateOfBirth",
+            "label": "Date of birth"
           }
         ]
       }
