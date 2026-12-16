@@ -26,6 +26,8 @@ module.exports = {
   // Publish order is worked out for you: a table before the dropdowns that
   // point at it, lists last.
   documents: [
+    // HOME: the way to every place, as tiles (ui/src/pages/Home.jsx hands in the menu).
+    require('./home/home-board.screen.json'),
     require('./task/task-edit.screen.json'),
     require('./task/task-list.screen.json'),
     // VIDEO INTERVIEWS. An interview and its questions (a sub-table on the

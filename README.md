@@ -113,9 +113,9 @@ Every one of these checks the same sign-in token, so one login covers them all.
 - **Tasks** — a sample built from screens: a list, and a form it opens on a page of its own, saved into an ordinary `tasks` table. The form is filled in over three steps and uses every control there is — text, a dropdown, radio buttons, a tick box, a date, a date and time, several tags at once, and a file.
 - **App settings** — in the settings menu, for Super Admin: every setting the install runs with (its env file), changed in place; the app restarts into the change, and every change is recorded (`@xeplr/setup`, `@xeplr/ui-setup`). Before the first setup the API serves a setup page instead — see Production.
 - **Connections** — in the settings menu, for admins: the systems this app reads from and writes to — a Google Sheet (upload the Google key file; it says which address to share each sheet with), a Shopify store, a database, another system's API, an S3 bucket. "Add a connection" asks *what* first, then only that type's fields; passwords and keys are stored encrypted and never shown again. A flow step or a job names a saved connection and gets its login only while it runs (`@xeplr/connections`, `@xeplr/ui-connections`).
-- **Configure UI** — in the settings menu, for Super Admin: every form (make one, design it, publish it, add it to the side rail), every flow (screens one after another — each screen's events, and where it goes next) and the side rail itself (rename, reorder, hide).
+- **Configure UI** — in the settings menu, for Super Admin: every form (make one, design it, publish it, add it to Home), every flow (screens one after another — each screen's events, and where it goes next) and the side rail itself (rename, reorder, hide).
 - **Video interviews** — Interviews, Candidates, Team, My interviews and the recorded sitting (see "Video interviews" below).
-- **Flows** — in the side rail: the journeys people can start, run by `@xeplr/workflow-api` inside the API.
+- **Flows** — a tile on Home: the journeys people can start, run by `@xeplr/workflow-api` inside the API.
 - **A phone app** — `mobile/` (Expo): every form added to the menu, its list, add / edit, its buttons and the journeys, drawn natively from what the server holds — no screen code, nothing to change when a form is added (see `mobile/README.md`).
 - **Functions** — `api/functions/`: your code, registered by event and picked by name in a screen's events or a flow step (see "Functions" below).
 
@@ -163,6 +163,10 @@ Taking an interview needs no account: the link (`INTERVIEW_LINK_URL/<token>`) wo
 
 The candidate page shows *stored*, or the error and a retry.
 
+## Home: a tile for every place
+
+There is **no side rail**. **Home** shows a tile for every place you may open — Interviews, Candidates, Interview rollouts, Email templates, Team, Connections, … — each with a line on what it is for; the logo in the top bar brings you back. Who sees which tile is the menu's roles; rename and reorder them in Configure UI → Menu. The admin places are in the settings menu (top right) too.
+
 ## Interview rollouts: one per opening
 
 **Interview rollouts** (Hiring) sends an interview to candidates: each gets their own link by email. A rollout **stays open** — keep one per opening:
@@ -173,7 +177,7 @@ The candidate page shows *stored*, or the error and a retry.
 
 ## Email templates
 
-What the emails say is designed in the **email designer**, not in code: **Email templates** (Hiring, in the side rail) lists the emails this app sends — today the **Interview invitation** an Interview rollout sends each candidate — and a row opens the designer on it. The values it can use are offered as you type `{{`: the candidate's name, your company's name, their own link, the day it stops working, and the rollout's message.
+What the emails say is designed in the **email designer**, not in code: **Email templates** (a tile on Home) lists the emails this app sends — today the **Interview invitation** an Interview rollout sends each candidate — and a row opens the designer on it. The values it can use are offered as you type `{{`: the candidate's name, your company's name, their own link, the day it stops working, and the rollout's message.
 
 - **Which email an interview sends:** the interview's **Invitation email** (a dropdown of your company's emails; empty = **Interview invitation**). Every rollout of that interview sends it.
 - **More emails:** on the Email templates list, a row's **⋯ → Make a copy…** makes a new email of your company from that one, under the name you give; open it to change what it says, then pick it on an interview. **⋯ → Remove** takes away one of your own (your own wording of a default brings the default back; an email an interview still sends is kept until another is picked there). A rollout whose interview's email is gone is refused before anyone is sent anything.
