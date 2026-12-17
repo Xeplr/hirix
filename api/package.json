@@ -31,7 +31,7 @@
     "@xeplr/factory": "^3.9.2",
     "@xeplr/jobs": "^3.1.0",
     "@xeplr/setup": "^0.3.0",
-    "@xeplr/ui-factory": "^1.41.2",
+    "@xeplr/ui-factory": "^1.42.1",
     "@xeplr/utils": "^1.1.0",
     "@xeplr/workflow-api": "^3.3.0",
     "@xeplr/workflow-engine": "^5.2.0",
