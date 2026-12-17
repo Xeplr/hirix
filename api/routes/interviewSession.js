@@ -66,10 +66,14 @@ async function load(req) {
 async function sessionScreen(interview) {
   var published = await factory.stores().screens.published('interview_session');
   var doc = published ? published.document : require('../screens/interview_session/interview-session.screen.json');
+  // Straight to storage (the recorder's uploadFrom) only when the interview
+  // stores in S3 — a Google Drive interview keeps sending its pieces here.
+  var s3 = await interviews.storageTypeOf(interview) === 's3';
   return Object.assign({}, doc, {
     nodes: doc.nodes.map(function(n) {
       if (n.type !== 'recorder') return n;
       var props = Object.assign({}, n.props);
+      if (!s3) delete props.uploadFrom;
       if (interview.intro) props.intro = interview.intro;
       if (interview.onLeave === 'end' || interview.onLeave === 'log') props.onLeave = interview.onLeave;
       props.title = interview.name || props.title;
@@ -161,8 +165,13 @@ router.post('/:token/finish', async function(req, res) {
   try {
     var s = await load(req);
     var b = req.body || {};
-    await interviews.finish(s.candidate, { chunks: b.chunks, durationMs: b.durationMs, endedBy: b.endedBy });
+    // await interviews.finish(s.candidate, { chunks: b.chunks, durationMs: b.durationMs, endedBy: b.endedBy });
+    // The browser already sent the whole video to S3 (uploadFrom): { key, bytes }.
+    var uploaded = b.uploaded && typeof b.uploaded === 'object' ? { key: String(b.uploaded.key || '').slice(0, 1024), bytes: Math.max(0, Math.round(Number(b.uploaded.bytes) || 0)) } : null;
+    await interviews.finish(s.candidate, { chunks: b.chunks, durationMs: b.durationMs, endedBy: b.endedBy, uploaded: uploaded });
     res.json({ ok: true });
+    // Straight to S3: only where it is is written down; nothing to send.
+    if (uploaded) return void interviews.storedStraight(s.candidate.id, uploaded).catch(function() {});
     // After the answer: the candidate is done; sending to S3 / Drive is the
     // server's, however long it takes. Its outcome is on the candidate's page.
     setImmediate(function() { interviews.sendRecording(s.candidate.id).catch(function() {}); });

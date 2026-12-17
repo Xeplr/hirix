@@ -23,6 +23,9 @@
         "microphone": true,
         "onLeave": "log",
         "chunkSeconds": 5,
+        "maxHeight": 720,
+        "videoBitsPerSecond": 700000,
+        "uploadFrom": "interviewUploadLink",
         "maxMinutes": 120,
         "startLabel": "Start the interview",
         "doneText": "Thank you — your interview has been sent. You can close this page."

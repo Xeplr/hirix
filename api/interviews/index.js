@@ -377,8 +377,11 @@ async function finish(candidate, o) {
   });
   if (!n) throw httpError(409, 'This interview is not recording.', 'NOT_RECORDING');
   var got = Number(candidate.chunks) || 0;
-  if (Number.isInteger(o.chunks) && o.chunks !== got) await addEvent(candidate.id, 'pieces-missing', o.durationMs, { sent: o.chunks, received: got });
-  await addEvent(candidate.id, 'session-end', o.durationMs, { endedBy: endedBy, pieces: got, bytes: Number(candidate.bytes) || 0 });
+  // if (Number.isInteger(o.chunks) && o.chunks !== got) await addEvent(candidate.id, 'pieces-missing', o.durationMs, { sent: o.chunks, received: got });
+  // await addEvent(candidate.id, 'session-end', o.durationMs, { endedBy: endedBy, pieces: got, bytes: Number(candidate.bytes) || 0 });
+  // Straight to S3 (o.uploaded, see storedStraight): no piece came here, so none is missing.
+  if (!o.uploaded && Number.isInteger(o.chunks) && o.chunks !== got) await addEvent(candidate.id, 'pieces-missing', o.durationMs, { sent: o.chunks, received: got });
+  await addEvent(candidate.id, 'session-end', o.durationMs, { endedBy: endedBy, pieces: o.uploaded ? o.chunks : got, bytes: o.uploaded ? o.uploaded.bytes : Number(candidate.bytes) || 0 });
   await touchCandidate(candidate.candidateId);
 }
 
@@ -517,6 +520,47 @@ async function sendRecording(candidateId) {
 }
 
 /**
+ * STRAIGHT TO S3 (2026-12-16, approved by the user): the candidate's browser
+ * sent the whole video to the interview's S3 bucket with a signed link
+ * (@xeplr/factory uploadLinkFunction, registered in functions/index.js as
+ * interviewUploadLink) — nothing came through this server, so this only
+ * writes down where it is, at the same key sendRecording would have used,
+ * and removes the empty local file start() made. No fallback: a video S3
+ * refused is not sent anywhere else (the user's choice).
+ */
+async function storedStraight(inviteId, uploaded) {
+  var k = await knex();
+  var candidate = await inviteById(inviteId);
+  if (!candidate) return { ok: false, reason: 'No such invite.' };
+  try {
+    var interview = await interviewById(candidate.interviewId);
+    var login = interview && interview.storageId ? await require('@xeplr/connections').resolveConnection(interview.storageId) : null;
+    if (!login || !login.bucket) throw new Error('The S3 connection the video was sent to could not be opened.');
+    var key = [String(login.prefix || '').replace(/^\/+|\/+$/g, ''), slug(interview.name), storedName(candidate, interview)].filter(Boolean).join('/');
+    var where = { text: 's3://' + login.bucket + '/' + key, href: s3ConsoleUrl(login.bucket, login.region, key) };
+    await scoped(k('interview_invites')).where({ id: inviteId }).update({ storageStatus: 'stored', storedAt: JSON.stringify(where), storageError: null, bytes: Number(uploaded && uploaded.bytes) || 0, recordModifiedDate: new Date() });
+    await addEvent(inviteId, 'stored', null, { where: where.text, straight: true });
+    await touchCandidate(candidate.candidateId);
+    if (candidate.recordingPath) { try { fs.unlinkSync(dataDir.resolve(candidate.recordingPath, 'The recording')); } catch (_) { /* already gone */ } }
+    return { ok: true, where: where };
+  } catch (err) {
+    var reason = String((err && err.message) || err).slice(0, 1000);
+    await scoped(k('interview_invites')).where({ id: inviteId }).update({ storageStatus: 'failed', storageError: reason, recordModifiedDate: new Date() });
+    await addEvent(inviteId, 'store-failed', null, { reason: reason });
+    await touchCandidate(candidate.candidateId);
+    return { ok: false, reason: reason };
+  }
+}
+
+/** The kind of connection an interview stores recordings in ('s3', 'google_drive', …), or null. */
+async function storageTypeOf(interview) {
+  if (!interview || !interview.storageId) return null;
+  var k = await knex();
+  var row = await scoped(k('connection_info')).where({ id: interview.storageId, isActive: true }).first('connectionType');
+  return row ? row.connectionType : null;
+}
+
+/**
  * ONCE, after the interview_invites table exists (bin/www, after publishing):
  * every candidate who had a link before rounds existed gets it as their first
  * invite — the same id, so the recording's folder, the timeline and play
@@ -546,7 +590,85 @@ function linkFor(candidate) {
   return String(process.env.INTERVIEW_LINK_URL).replace(/\/+$/, '') + '/' + candidate.token;
 }
 
+// ── interviews left open ───────────────────────────────────────────────
+//
+// 2026-12-16 (approved by the user): a tab closed in the middle of an
+// interview never sends "finish", so the round stayed "Giving it now" for
+// ever — no result could be given and the video never went to storage. The
+// app's clock is @xeplr/jobs (CLAUDE.md: never a timer of our own): a system
+// job runs END_OVERDUE_ACTION every minute (workflow.js keeps it, like the
+// workflow engine's own "workflow-due"). A round still "started" once its
+// questions' time plus OVERDUE_GRACE_SECONDS has passed ends as "ended early"
+// (endedBy "page-closed"), through finish() like any other ending, and the
+// part of the video that arrived goes to storage. The grace leaves time for
+// pieces still on their way after a dropped connection.
+var OVERDUE_GRACE_SECONDS = 10 * 60;
+var PIECE_SECONDS = 5;   // the recorder's chunkSeconds (interview-session.screen.json)
+var END_OVERDUE_ACTION = 'interview-end-overdue';
+
+/**
+ * End every round left open past its time. Reads all companies' "started"
+ * rounds (a system job has no company of its own — the same exception as the
+ * candidate's link), then works on each INSIDE its own company (runIn).
+ * Answers in counts only: a system job's runs are listed to every company.
+ */
+async function endOverdue() {
+  var k = await knex();
+  var open = await k('interview_invites').where({ status: 'started', isActive: true }).whereNotNull('startedAt')
+    .select('id', 'mtId1', 'mtId2', 'mtId3', 'mtId4');
+  var ended = 0;
+  var failed = 0;
+  for (var i = 0; i < open.length; i++) {
+    try {
+      var done = await runIn(open[i], async function(row) {
+        var invite = await inviteById(row.id);
+        if (!invite || invite.status !== 'started') return false;
+        var questions = await questionsOf(invite.interviewId, invite);
+        var seconds = questions.reduce(function(sum, q) { return sum + (Number(q.thinkSeconds) || 0) + (Number(q.answerSeconds) || 0); }, 0);
+        var startedMs = new Date(invite.startedAt).getTime();
+        if (Date.now() < startedMs + (seconds + OVERDUE_GRACE_SECONDS) * 1000) return false;
+        var pieces = Number(invite.chunks) || 0;
+        await finish(invite, { endedBy: 'page-closed', durationMs: Math.min(pieces * PIECE_SECONDS * 1000, Date.now() - startedMs) });
+        if (pieces > 0) {
+          await sendRecording(invite.id);
+        } else {
+          // Nothing was recorded: there is no video to send.
+          await scoped(k('interview_invites')).where({ id: invite.id }).update({ storageStatus: 'none', recordModifiedDate: new Date() });
+          await touchCandidate(invite.candidateId);
+        }
+        return true;
+      }.bind(null, open[i]));
+      if (done) ended++;
+    } catch (err) {
+      failed++;
+      console.warn('[interviews] could not end an interview left open: ' + (err && err.message));
+    }
+  }
+  return { checked: open.length, ended: ended, failed: failed };
+}
+
+/** The @xeplr/actions action the system job runs (workflow.js registers it with @xeplr/jobs). */
+var endOverdueAction = {
+  name: END_OVERDUE_ACTION,
+  description: 'Every minute: interviews whose page was closed before the end are ended once their time is over, and the video that arrived is stored.',
+  inputSchema: [],
+  execute: function() { return endOverdue(); }
+};
+
+/** The system job, as @xeplr/jobs' keepSchedule takes it (with { system: true }). */
+var END_OVERDUE_JOB = {
+  id: 'interview-end-overdue',
+  name: 'Interviews: end the ones left open',
+  description: 'Every minute: an interview whose page was closed before the end is ended once its time is over, and the video that arrived is stored. A system job — it cannot be changed.',
+  actionName: END_OVERDUE_ACTION,
+  inputs: {},
+  cron: '* * * * *'
+};
+
 module.exports = {
+  endOverdue: endOverdue,
+  endOverdueAction: endOverdueAction,
+  END_OVERDUE_JOB: END_OVERDUE_JOB,
   TOKEN_RE: TOKEN_RE,
   FLAG_KINDS: FLAG_KINDS,
   MAX_EVENTS: MAX_EVENTS,
@@ -572,6 +694,9 @@ module.exports = {
   writePiece: writePiece,
   finish: finish,
   sendRecording: sendRecording,
+  storedStraight: storedStraight,
+  storageTypeOf: storageTypeOf,
+  storedName: storedName,
   scoped: scoped,
   mtOf: mtOf,
   runIn: runIn,

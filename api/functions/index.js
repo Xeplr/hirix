@@ -64,6 +64,26 @@ require('../screens/email_template/email-template.functions');
 // "drive-personal-upload"), so a flow step can still pick it by name.
 register(require('@xeplr/actions').builtins.drivePersonalUpload);
 
+// STRAIGHT TO S3 (2026-12-16, approved): the candidate's recorder
+// (interview-session.screen.json, uploadFrom) sends the whole video from the
+// browser to the interview's S3 bucket with a signed link — xeplr's own
+// @xeplr/factory uploadLinkFunction. Asked through the link's gate
+// (routes/candidateForm.js), which names the round (ctx.user.inviteId); the
+// bucket is the one the interview's "Store recordings in" names, and the key
+// the same one the server's own upload used (interviews/index.js storedStraight).
+var interviews = require('../interviews');
+async function recordingOf(ctx) {
+  var invite = await interviews.inviteById(ctx.user && ctx.user.inviteId);
+  if (!invite || invite.status !== 'started') return null;
+  return { invite: invite, interview: await interviews.interviewById(invite.interviewId) };
+}
+register(require('@xeplr/factory').uploadLinkFunction({
+  name: 'interviewUploadLink',
+  connection: async function(ctx) { var r = await recordingOf(ctx); return r && r.interview ? r.interview.storageId : null; },
+  folder: async function(ctx) { var r = await recordingOf(ctx); return r && r.interview ? interviews.slug(r.interview.name) : ''; },
+  fileName: async function(ctx) { var r = await recordingOf(ctx); return r && r.interview ? interviews.storedName(r.invite, r.interview) : ''; }
+}));
+
 register({
   name: 'tidyTaskTitle',
   event: 'beforeSave',

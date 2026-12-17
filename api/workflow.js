@@ -29,6 +29,10 @@ var resolveConnection = require('@xeplr/connections').resolveConnection;
 module.exports = async function startWorkflow(memberGate) {
   // What a job runs to start a scheduled flow, and to do the due work.
   engine.jobActions.forEach(function (a) { jobs.registerAction(a); });
+  // This app's own timed work (2026-12-16): interviews whose page was closed
+  // before the end are ended once their time is over (interviews/index.js).
+  var interviews = require('./interviews');
+  jobs.registerAction(interviews.endOverdueAction);
   await jobs.init({
     database: process.env.DB_JOBS,
     connection: process.env.HIRIX_CONNECTION,
@@ -55,6 +59,9 @@ module.exports = async function startWorkflow(memberGate) {
     startJob: function (jobId, body) { return jobs.trigger(jobId, body, { triggerType: 'workflow' }); },
     keepSchedule: jobs.keepSchedule
   });
+
+  // Every minute, as a system job of the install (like "workflow-due").
+  await jobs.keepSchedule(interviews.END_OVERDUE_JOB.id, interviews.END_OVERDUE_JOB, { system: true });
 
   jobs.startScheduler();
   return workflow.router;

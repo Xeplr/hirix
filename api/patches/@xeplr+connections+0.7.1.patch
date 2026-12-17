@@ -1,8 +1,8 @@
 diff --git a/node_modules/@xeplr/connections/index.js b/node_modules/@xeplr/connections/index.js
-index 8fc3fd0..a48c310 100644
+index 8ef0f4a..3902d9c 100644
 --- a/node_modules/@xeplr/connections/index.js
 +++ b/node_modules/@xeplr/connections/index.js
-@@ -66,7 +66,10 @@ module.exports = {
+@@ -69,7 +69,10 @@ module.exports = {
    remove: store.remove,
    test: store.test,
    testUnsaved: store.testUnsaved,
@@ -127,21 +127,16 @@ index 0000000..1398ecc
 +
 +module.exports = type;
 diff --git a/node_modules/@xeplr/connections/lib/types/index.js b/node_modules/@xeplr/connections/lib/types/index.js
-index e743547..d4f0247 100644
+index 083917f..e50312f 100644
 --- a/node_modules/@xeplr/connections/lib/types/index.js
 +++ b/node_modules/@xeplr/connections/lib/types/index.js
-@@ -15,10 +15,13 @@ var BUILT_IN = {
-   shopify: require('./shopify'),
-   google_sheets: require('./googleSheets'),
+@@ -18,7 +18,8 @@ var BUILT_IN = {
+   meta_ads: require('./metaAds'),
    slack: require('./slack'),
+   sftp: require('./sftp'),
 -  directory: require('./directory')
 +  directory: require('./directory'),
 +  google_drive_personal: require('./googleDrivePersonal')
  };
  
  // directory and slack are off unless asked for: see directory.js, slack.js.
-+// google_drive_personal too: it needs the app's own sign-in address (see
-+// googleDrivePersonal.js).
- var DEFAULT = ['database', 'api', 's3', 'shopify', 'google_sheets'];
- 
- var _all = Object.assign({}, BUILT_IN);

@@ -113,7 +113,11 @@ export default function InterviewSession() {
     <div className="app-page app-interview">
       {details
         ? <div className="app-interview-details"><FactoryScreen document={details.screen} params={details.params} record={details.record} {...detailsApi.screenProps} hooks={detailsHooks} /></div>
-        : <FactoryScreen document={session.screen} recording={recording} />}
+        // : <FactoryScreen document={session.screen} recording={recording} />}
+        // uploadLink: xeplr's signed link for the recorder's uploadFrom, asked
+        // through this link's gate (/api/interview-form/<token>) — the video
+        // goes from this browser straight to S3.
+        : <FactoryScreen document={session.screen} recording={recording} uploadLink={detailsApi.screenProps.uploadLink} />}
     </div>
   )
 }
