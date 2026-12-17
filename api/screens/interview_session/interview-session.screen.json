@@ -26,6 +26,8 @@
         "maxHeight": 720,
         "videoBitsPerSecond": 700000,
         "uploadFrom": "interviewUploadLink",
+        "uploadRetrySeconds": 180,
+        "resendLabel": "Save and send",
         "maxMinutes": 120,
         "startLabel": "Start the interview",
         "doneText": "Thank you — your interview has been sent. You can close this page."
