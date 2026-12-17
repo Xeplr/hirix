@@ -39,6 +39,8 @@ var ENDED = {
   'second-screen': 'a second screen was connected',
   'camera-lost': 'the camera or microphone stopped',
   'time-up': 'the time ran out',
+  // 2026-12-16: ended by the app's every-minute job (interviews endOverdue).
+  'page-closed': 'the interview page was closed before the end',
   stopped: 'stopped'
 };
 

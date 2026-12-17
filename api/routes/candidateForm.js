@@ -25,6 +25,13 @@ var interviews = require('../interviews');
 
 var FORM = 'candidate_profile_edit';
 var ALLOWED = [factory.formApiName(factory.API_NAMES.saveRecord, FORM)];
+// STRAIGHT TO S3 (2026-12-16, approved): the recorder of the "interview_session"
+// screen asks @xeplr/factory's own POST /factory/upload-link/interview_session
+// for a signed link (its uploadFrom, interviewUploadLink in functions/index.js).
+// Only that one route, and only while this link's interview is recording.
+var SESSION = 'interview_session';
+var UPLOAD_PATH = '/factory/upload-link/' + SESSION;
+var UPLOAD_ALLOWED = [factory.formApiName(factory.API_NAMES.uploadLink, SESSION)];
 
 // xeplr's form router, as it is, behind the link's gate below — made on the
 // first request, because @xeplr/factory must be started (init) first.
@@ -43,11 +50,16 @@ router.use('/:token', async function(req, res, next) {
     // The interview is read inside the candidate's company: interviewById is scoped.
     await interviews.runIn(candidate, async function() {
       var interview = await interviews.interviewById(candidate.interviewId);
-      if (interviews.linkState(candidate, interview) !== 'open') {
+      // if (interviews.linkState(candidate, interview) !== 'open') {
+      var uploading = req.method === 'POST' && req.path === UPLOAD_PATH;
+      if (interviews.linkState(candidate, interview) !== (uploading ? 'started' : 'open')) {
         return res.status(409).json({ code: 409, message: 'This interview link can no longer be used.', dataArray: [] });
       }
-      req.user = { id: candidate.candidateId, name: candidate.name, email: candidate.email, candidateLink: true, candidateId: candidate.candidateId };
-      req.access = { roles: [], apis: ALLOWED.slice() };
+      // req.user = { id: candidate.candidateId, name: candidate.name, email: candidate.email, candidateLink: true, candidateId: candidate.candidateId };
+      // req.access = { roles: [], apis: ALLOWED.slice() };
+      // inviteId: which round's recording the upload link is for (interviewUploadLink).
+      req.user = { id: candidate.candidateId, name: candidate.name, email: candidate.email, candidateLink: true, candidateId: candidate.candidateId, inviteId: candidate.id };
+      req.access = { roles: [], apis: (uploading ? UPLOAD_ALLOWED : ALLOWED).slice() };
       forms()(req, res, next);
     });
   } catch (err) {
